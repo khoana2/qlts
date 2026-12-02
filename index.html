@@ -456,16 +456,30 @@ body{
 .kpi.clickable .kpi-label::after{content:' ↗';font-size:10px;opacity:.45;}
 .kpi-icon{font-size:22px;margin-bottom:6px;}
 .kpi-val{font-size:28px;font-weight:800;line-height:1;letter-spacing:-.02em;color:var(--text);}
-.kpi-label{font-size:11px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.04em;}
-.kpi-sub{font-size:11px;color:#94A3B8;margin-top:2px;}
+/* Nhãn KPI: 11px quá nhỏ ở 1920/100% — nâng lên 12px, bỏ uppercase cho dễ đọc */
+.kpi-label{font-size:12px;color:#64748B;margin-top:4px;letter-spacing:.01em;font-weight:600;}
+.kpi-sub{font-size:11.5px;color:#7C8BA1;margin-top:2px;}
+
+/* ── Độ dày thẻ KPI: gọn lại để biểu đồ không bị đẩy xuống dưới nếp gấp ── */
+.kpi{padding:10px 14px;}
+.kpi-icon-wrap{width:36px;height:36px;border-radius:10px;font-size:18px;margin-bottom:7px;}
+
+/* ── Nút nằm trong bảng: 2px/10px cho vùng bấm ~18px, dưới mức tối thiểu 24px.
+      Dùng !important vì các nút này đặt style trực tiếp trên thẻ. ── */
+tbody td .btn,
+.transfer-row .btn{
+  font-size:11.5px!important;
+  padding:5px 10px!important;
+  line-height:1.3!important;
+}
 
 /* CHARTS */
 .dash-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px;}
 .dash-grid-wide{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;}
 /* WARRANTY BADGE */
 .warn-badge{
-  display:inline-block;font-size:10px;font-weight:600;
-  padding:1px 6px;border-radius:4px;margin-top:2px;
+  display:inline-block;font-size:11.5px;font-weight:600;
+  padding:2px 7px;border-radius:4px;margin-top:2px;
 }
 .warn-badge.expired{color:#DC2626;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);}
 .warn-badge.soon{color:#D97706;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);}
@@ -3015,12 +3029,10 @@ tbody tr.selected td{ background:#ede9fe!important; border-bottom-color:#c4b5fd;
         <div class="kpi-icon-wrap" style="background:rgba(59,130,246,.13);color:#3B82F6;"><i class="ph ph-warehouse"></i></div>
         <div class="kpi-val" id="kpi-stock">0</div>
         <div class="kpi-label">Lưu kho</div>
-        <div class="kpi-sub">Chưa phân bổ</div>
-        <div id="kpi-stock-hong" style="display:none;margin-top:auto;padding-top:6px;">
-          <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:8px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);font-size:11px;font-weight:700;color:#EF4444;cursor:pointer;" onclick="event.stopPropagation();goKpiFilter('hong')">
-            <i class="ph ph-warning-circle"></i> <span id="kpi-stock-hong-count">0</span> máy hỏng
-          </span>
-        </div>
+        <!-- Trước đây chỗ này là 1 chip bấm được lồng trong thẻ cũng bấm được,
+             phải dùng stopPropagation — người dùng không đoán được bấm đâu ra gì.
+             Nay gộp thành dòng phụ thuần văn bản. -->
+        <div class="kpi-sub" id="kpi-stock-sub">Chưa phân bổ</div>
       </div>
       <div class="kpi yellow clickable" onclick="goKpiFilter('sua')" title="Lọc tài sản đang gửi sửa chữa">
         <div class="kpi-icon-wrap" style="background:rgba(249,115,22,.13);color:#F97316;"><i class="ph ph-wrench"></i></div>
@@ -3031,7 +3043,7 @@ tbody tr.selected td{ background:#ede9fe!important; border-bottom-color:#c4b5fd;
       <div class="kpi clickable" onclick="goKpiFilter('')" title="Số phòng ban đang có tài sản">
         <div class="kpi-icon-wrap" style="background:rgba(99,102,241,.13);color:#6366F1;"><i class="ph ph-buildings"></i></div>
         <div class="kpi-val" id="kpi-dept">0</div>
-        <div class="kpi-label">Phòng ban</div>
+        <div class="kpi-label">Bộ phận</div>
         <div class="kpi-sub">Đang sử dụng</div>
       </div>
       <div class="kpi yellow clickable" onclick="goKpiFilter('warranty')" title="Lọc tài sản sắp/đã hết bảo hành">
@@ -3125,7 +3137,7 @@ tbody tr.selected td{ background:#ede9fe!important; border-bottom-color:#c4b5fd;
         <option>Sửa chữa</option><option>Hỏng</option><option>Thanh lý</option>
       </select>
       <select class="fsel" id="f-dept" onchange="applyFilters()" style="min-width:180px;">
-        <option value="">🏢 Phòng ban</option>
+        <option value="">🏢 Bộ phận</option>
       </select>
       <select class="fsel" id="f-company" onchange="applyFilters();_refreshDeptFilter(this.value)">
         <option value="">🏬 Công ty</option>
@@ -4675,7 +4687,8 @@ tbody tr.selected td{ background:#ede9fe!important; border-bottom-color:#c4b5fd;
           <label>Trạng thái *</label>
           <select id="f-tinhTrang">
             <option>Đang dùng</option><option>Lưu Kho</option>
-            <option>Sửa chữa</option><option>Hỏng</option><option>Thanh lý</option>
+            <option>Sửa chữa</option><option>Hỏng</option>
+            <option>Giữ hộ</option><option>Thanh lý</option>
           </select>
         </div>
 
@@ -6029,6 +6042,27 @@ let pendingImport = [];
 let pendingTransfers = {};   // transfers built from Excel import
 let chartType = null, chartStatus = null;
 let lastTransferId = null;  // for print after confirm
+
+// ── Chuẩn hoá TÌNH TRẠNG tài sản ──────────────────────────────────────────
+// Dữ liệu cũ nhập tay / import Excel có đủ kiểu: "Trong kho", "Lưu Kho", "hỏng",
+// "Đang sử dụng"… khiến filter và KPI đếm sót. Chuẩn hoá ngay lúc đọc từ SharePoint
+// để toàn app chỉ làm việc với 6 giá trị dưới đây (trùng đúng dropdown trong form).
+const TINH_TRANG_CHUAN = ['Đang dùng','Lưu Kho','Sửa chữa','Hỏng','Giữ hộ','Thanh lý'];
+const _TT_MAP = {
+  dangdung:'Đang dùng', dangsudung:'Đang dùng', sudung:'Đang dùng', hoatdongtot:'Đang dùng',
+  luukho:'Lưu Kho', trongkho:'Lưu Kho', kho:'Lưu Kho', tonkho:'Lưu Kho', chuaphanbo:'Lưu Kho',
+  suachua:'Sửa chữa', dangsua:'Sửa chữa', dangsuachua:'Sửa chữa', baohanh:'Sửa chữa',
+  hong:'Hỏng', hu:'Hỏng', huhong:'Hỏng',
+  giuho:'Giữ hộ',
+  thanhly:'Thanh lý', dathanhly:'Thanh lý',
+};
+function canonTinhTrang(v){
+  const raw = String(v ?? '').trim();
+  if(!raw) return '';
+  const key = raw.normalize('NFD').replace(/[̀-ͯ]/g,'')
+                 .replace(/[đĐ]/g,'d').replace(/[^a-z0-9]/gi,'').toLowerCase();
+  return _TT_MAP[key] || raw;   // không nhận ra thì giữ nguyên, không tự bịa
+}
 
 // Serials không hợp lệ (dùng để loại khi tìm key)
 const JUNK_SERIALS = new Set(['','none','default string','to be filled by o.e.m.','n/a','na','-','unknown']);
@@ -7884,7 +7918,7 @@ function spItemToAsset(item){
     ssd:       get('SSD') || '',
     gpu:       get('GPU') || '',
     manHinh:   get('Màn hình') || '',
-    tinhTrang: get('Tình trạng') || '',
+    tinhTrang: canonTinhTrang(get('Tình trạng')),
     ngaySuKien,
     ngayMua,
     thoiHanBH: get('Thời hạn BH') || get('ThoiHanBH') ? Number(get('Thời hạn BH') || get('ThoiHanBH')) : '',
@@ -8531,7 +8565,7 @@ function populateDeptSelects(){
   const allDepts = [...new Set([...baseDepts, ...assets.map(a=>a.boPhan).filter(Boolean)])].sort();
   const opts = '<option value="">-- Chọn phòng ban --</option>' + allDepts.map(d=>`<option>${esc(d)}</option>`).join('');
 
-  document.getElementById('f-dept').innerHTML = '<option value="">🏢 Phòng ban</option>' + allDepts.map(d=>`<option>${esc(d)}</option>`).join('');
+  document.getElementById('f-dept').innerHTML = '<option value="">🏢 Bộ phận</option>' + allDepts.map(d=>`<option>${esc(d)}</option>`).join('');
   document.getElementById('f-boPhan').innerHTML = opts;
   const trDept = document.getElementById('tr-new-dept');
   if(trDept) trDept.innerHTML = opts;
@@ -8570,7 +8604,7 @@ function _refreshDeptFilter(companyLabel){
     : assets.map(a=>a.boPhan).filter(Boolean);
   const allDepts = [...new Set([...baseDepts, ...assetDepts])].sort();
   const prev = deptEl.value; // giữ lại giá trị đang chọn nếu vẫn còn hợp lệ
-  deptEl.innerHTML = '<option value="">🏢 Phòng ban</option>' + allDepts.map(d=>`<option>${esc(d)}</option>`).join('');
+  deptEl.innerHTML = '<option value="">🏢 Bộ phận</option>' + allDepts.map(d=>`<option>${esc(d)}</option>`).join('');
   if(prev && allDepts.includes(prev)) deptEl.value = prev;
 }
 
@@ -9301,11 +9335,11 @@ function updateDashboard(){
   document.getElementById('kpi-active-pct').textContent =
     total ? Math.round(active/total*100)+'% tổng số' : '0%';
   document.getElementById('kpi-stock').textContent = stock;
-  const _stockHong = document.getElementById('kpi-stock-hong');
-  const _stockHongCount = document.getElementById('kpi-stock-hong-count');
-  if(_stockHong && _stockHongCount){
-    _stockHongCount.textContent = hong;
-    _stockHong.style.display = hong > 0 ? '' : 'none';
+  const _stockSub = document.getElementById('kpi-stock-sub');
+  if(_stockSub){
+    _stockSub.innerHTML = hong > 0
+      ? `Chưa phân bổ · <span style="color:#DC2626;font-weight:700;">${hong} máy hỏng</span>`
+      : 'Chưa phân bổ';
   }
   const brokenEl = document.getElementById('kpi-broken'); if(brokenEl) brokenEl.textContent = hong+sua;
   const hongEl = document.getElementById('kpi-hong'); if(hongEl) hongEl.textContent = hong;
@@ -22384,7 +22418,7 @@ function _buildAssetContext(a){
 THÔNG TIN THIẾT BỊ:
 - Tên: ${a.tenTaiSan||'?'} | Model: ${a.model||'?'}
 - CPU: ${a.cpu||'?'} | RAM: ${a.ram||'?'} | SSD: ${a.ssd||'?'}
-- Người dùng: ${a.nguoiDung||'?'} | Phòng ban: ${a.boPhan||'?'}
+- Người dùng: ${a.nguoiDung||'?'} | Bộ phận: ${a.boPhan||'?'}
 - Tuổi: ${ageYears} năm (mua ${a.ngayMua||'?'})
 - Giá trị ban đầu: ${a.giaTri?Number(a.giaTri).toLocaleString('vi-VN')+' VNĐ':'?'}
 - Thời hạn BH: ${a.thoiHanBH?a.thoiHanBH+' tháng':'?'} | Hết BH: ${a.ngayHetBH||'Đã hết/không rõ'}
