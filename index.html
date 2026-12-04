@@ -6412,6 +6412,23 @@ async function msalSpReq(url, opts={}){
   }
 }
 
+// ─── Đọc HẾT mọi trang của một truy vấn items (theo odata.nextLink) ─────────
+// SP chỉ trả tối đa $top dòng mỗi lần; không đi tiếp nextLink là mất dữ liệu
+// mà không báo lỗi gì (từng dính ở ĐNTT, Mua sắm, Bàn giao, Xác nhận, Vật tư).
+// Trả về { value:[...] } cùng dạng msalSpReq để thay thế trực tiếp.
+async function msalSpReqAll(url, opts={}){
+  let all = [];
+  let next = url;
+  let trang = 0;
+  while(next){
+    const d = await msalSpReq(next, opts);
+    all = all.concat(d?.value || []);
+    next = d?.['odata.nextLink'] || null;
+    if(++trang > 200){ console.warn('[SP] Dừng phân trang sau 200 trang:', url.substring(0,150)); break; }
+  }
+  return { value: all };
+}
+
 // ─── Load tất cả items từ SP List qua MSAL ───────────────────────────────────
 // ─── Lấy Graph API token (tái sử dụng nhiều nơi) ──────────────────────────
 async function getGraphToken(scopes){
@@ -8631,7 +8648,7 @@ async function msalSpLoadRoles(){
   const base = `${MSAL_CONFIG.spSite}/_api/web/lists/getbytitle('Quan_Ly_Roles')/items`;
   const url  = `${base}?$select=Id,Title,VaiTro,TenHienThi&$top=500`;
   try{
-    const data = await msalSpReq(url);
+    const data = await msalSpReqAll(url);
     _spRoles = {};
     for(const item of (data.value||[])){
       const em = (item.Title||'').toLowerCase().trim();
@@ -16370,7 +16387,7 @@ async function msalSpLoadXacNhan(){
   try{
     const url = `${MSAL_CONFIG.spSite}/_api/web/lists/getbytitle('${MSAL_CONFIG.spXacNhanList}')/items`
       + `?$select=*&$top=2000&$orderby=Created desc`;
-    const data = await msalSpReq(url);
+    const data = await msalSpReqAll(url);
     if(data.value?.length) console.log('[XACNHAN] Sample (company list):', JSON.stringify(data.value[0]));
     _parseXacNhanItems(data.value);
     console.log(`[XACNHAN] Loaded ${data.value?.length||0} from ${MSAL_CONFIG.spXacNhanList}`);
@@ -16383,7 +16400,7 @@ async function msalSpLoadXacNhan(){
     try{
       const urlDef = `${MSAL_CONFIG.spSite}/_api/web/lists/getbytitle('${DEFAULT_SP_XACNHAN_LIST}')/items`
         + `?$select=*&$top=2000&$orderby=Created desc`;
-      const dataDef = await msalSpReq(urlDef);
+      const dataDef = await msalSpReqAll(urlDef);
       _parseXacNhanItems(dataDef.value);
       console.log(`[XACNHAN] Fallback loaded ${dataDef.value?.length||0} from ${DEFAULT_SP_XACNHAN_LIST}`);
     } catch(e){
@@ -16406,10 +16423,10 @@ async function msalSpLoadTransfers(){
   try{
     // Thử lấy kèm 2 cột giữ hộ; list chưa có cột thì lùi về bộ cột cũ (không làm vỡ load)
     let data;
-    try{ data = await msalSpReq(_q(COLS_PLUS)); }
+    try{ data = await msalSpReqAll(_q(COLS_PLUS)); }
     catch(colErr){
       console.warn('[TRANSFER] Chưa có cột GiuHo/NguoiNghiViec — đọc theo bộ cột cũ');
-      data = await msalSpReq(_q(COLS));
+      data = await msalSpReqAll(_q(COLS));
     }
     if(!data.value?.length) return;
     // Gộp vào transfers theo assetId (Title)
@@ -18656,7 +18673,7 @@ async function msalSpLoadDNTT(){
   try{
     const url = `${site}/_api/web/lists/getbytitle('${listName}')/items`
               + `?$top=500&$orderby=ID desc`;
-    const data = await msalSpReq(url);
+    const data = await msalSpReqAll(url);
     const items = data?.value || [];
     // Merge: SP là nguồn sự thật, ghi đè local nếu có cùng LocalId
     const spRecs = items.map(spItemToDntt);
@@ -18666,6 +18683,7 @@ async function msalSpLoadDNTT(){
     dnttList = [...spRecs, ...localOnlyRecs];
     saveDNTT(); // cập nhật localStorage
     _updateDNTTBadge();   // cập nhật số phiếu chưa hoàn tất trên tab
+    if(typeof renderDNTT === 'function') renderDNTT(); // SP về sau localStorage → phải vẽ lại
     console.log(`[DNTT-SP] Đã tải ${spRecs.length} phiếu từ SharePoint`);
     return spRecs.length;
   }catch(e){
@@ -18854,7 +18872,7 @@ async function msalSpLoadProc(){
   const listName = MSAL_CONFIG.spProcList || 'Quan_Ly_Mua_Sam';
   try{
     const url = `${site}/_api/web/lists/getbytitle('${listName}')/items?$top=500&$orderby=ID desc`;
-    const data = await msalSpReq(url);
+    const data = await msalSpReqAll(url);
     const items = data?.value || [];
     const spRecs = items.map(spItemToProc);
     const localOnly = procList.filter(loc => !loc._spId && !spRecs.find(sp => sp.id === loc.id));
@@ -24415,7 +24433,7 @@ async function vatTuSpLoad(){
   try{
     // Không provision ở đây — tránh block sync. List chưa có thì bỏ qua.
     const sel='Id,Title,AssetId,LoaiGD,SoLuong,NgayGD,NguoiTH,NhaCungCap,BoPhanNhan,GhiChu';
-    const res=await msalSpReq(`${HCQT_SITE}/_api/web/lists/getbytitle('${HCQT_VT_LIST}')/items?$select=${sel}&$top=2000&$orderby=Id desc`);
+    const res=await msalSpReqAll(`${HCQT_SITE}/_api/web/lists/getbytitle('${HCQT_VT_LIST}')/items?$select=${sel}&$top=2000&$orderby=Id desc`);
     const spItems=(res.value||[]).map(it=>({
       id:it.Title||String(it.Id), assetId:it.AssetId, loaiGD:it.LoaiGD,
       soLuong:it.SoLuong, ngayGD:it.NgayGD?it.NgayGD.slice(0,10):'',
