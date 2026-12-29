@@ -7146,8 +7146,8 @@ function enterGuestMode(){
   // Ẩn SP-related bars
   msalSetBar('👁 Chế độ xem thử','s-warn');
   // Load local data bình thường (không cần token)
-  loadData(); loadTransfers(); loadLicenses(); loadLicAttachTags();
-  loadLicHistory(); loadDNTT(); loadXacNhan(); loadRepairs(); _updateRepairBadge();
+  loadFromStorage(); loadLicenses(); loadLicAttachTags(); // tài sản + lịch sử chuyển giao
+  loadLicHistory(); loadDNTT(); loadRepairs(); _updateRepairBadge();
   renderTable(); renderLicenses(); renderDNTT(); renderEvents();
   try{ updateDashboard(); }catch(e){}
   toast('👋 Đang dùng chế độ xem thử — dữ liệu chỉ lưu trên máy này','warn');
@@ -14625,7 +14625,10 @@ function renderDashExpiry(){
 // ─── Expiry helpers ───────────────────────────────────────────────
 function licDiff(ngayHetHan){
   if(!ngayHetHan) return null;
-  return Math.round((new Date(ngayHetHan) - new Date()) / 86400000);
+  // So theo ngày lịch, không theo giờ: hết hạn hôm nay thì cả ngày đều ra 0
+  const [y,m,d] = ngayHetHan.slice(0,10).split('-').map(Number);
+  const now = new Date();
+  return Math.round((Date.UTC(y,m-1,d) - Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())) / 86400000);
 }
 function licStatusKey(diff){
   if(diff===null) return 'nohd';
@@ -14959,7 +14962,7 @@ function updateLicExpiry(){
   const el  = document.getElementById('lf-expiry-status');
   if(!el) return;
   if(!val){ el.textContent='—'; el.style.color='var(--muted)'; return; }
-  const diff = Math.round((new Date(val)-new Date())/86400000);
+  const diff = licDiff(val);
   if(diff<0){ el.textContent='❌ Đã hết hạn '+Math.abs(diff)+'d trước'; el.style.color='var(--red)'; }
   else if(diff<=30){ el.textContent='🔴 Còn '+diff+' ngày'; el.style.color='var(--orange)'; }
   else if(diff<=90){ el.textContent='⚠️ Còn '+diff+' ngày'; el.style.color='var(--yellow)'; }
