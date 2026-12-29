@@ -6026,6 +6026,9 @@ const STORE_KEY = 'qlts_v14_data';
 // ── Mốc cảnh báo hết hạn (ngày) — đổi ở đây, áp cho toàn app ────────────────
 // Nguyên tắc: mốc = thời gian cần để xử lý xong, không phải con số tròn cho đẹp.
 // Một vòng mua sắm TTG (3 báo giá → tờ trình → duyệt → ĐNTT → thanh toán) ~3–6 tuần.
+// Phần HC Quản trị: false = tắt hẳn (menu, phân quyền, tải dữ liệu). Đổi thành true để bật lại.
+// Dữ liệu trên SharePoint của HCQT không bị đụng tới.
+const HCQT_BAT = false;
 const ALERT_DAYS = {
   baoHanh:        60,   // BH tài sản: hết BH không làm máy ngừng chạy, chỉ là từ đó tự trả phí sửa
   licenseGap:     30,   // License GẤP: hồ sơ phải nằm trên bàn kế toán — hết hạn là dịch vụ ngừng
@@ -6701,7 +6704,7 @@ async function msalSpLoad(){
     // HCQT-only: không load IT data, switch thẳng sang HCQT module
     _userRole = 'hcqt_member';
     applyRoleUI();
-    msalSetBar('HC Quản trị — ' + (_msalAccount.name || _msalAccount.username), 's-ok');
+    msalSetBar((HCQT_BAT ? 'HC Quản trị — ' : '') + (_msalAccount.name || _msalAccount.username), 's-ok');
     switchTab('hcqt');
     hcqtSync();
     _msalSpLoadLock = false;
@@ -6723,10 +6726,10 @@ async function msalSpLoad(){
         console.warn('[QLTS] hcqt_it_viewer: IT SP 403 → fallback HCQT mode');
         _isHCQTUser      = true;
         _hcqtHasITAccess = false;
-        toast('Chưa có quyền đọc site IT. Đang mở chế độ HCQT.', 'warn');
+        toast(HCQT_BAT ? 'Chưa có quyền đọc site IT. Đang mở chế độ HCQT.' : 'Chưa có quyền đọc dữ liệu tài sản CNTT.', 'warn');
         _userRole = 'hcqt_member';
         applyRoleUI();
-        msalSetBar('HC Quản trị — ' + (_msalAccount.name || _msalAccount.username), 's-ok');
+        msalSetBar((HCQT_BAT ? 'HC Quản trị — ' : '') + (_msalAccount.name || _msalAccount.username), 's-ok');
         switchTab('hcqt');
         hcqtSync();
         _msalSpLoadLock = false;
@@ -7220,7 +7223,7 @@ function _updateTopbarUser(){
       if(_hcqtHasITAccess && !_isHCQTUser){
         // badge đã được applyRoleUI set, giữ nguyên
       } else if(_isHCQTUser) {
-        roleBadge.textContent = 'HCQT';
+        roleBadge.textContent = HCQT_BAT ? 'HCQT' : 'Chưa có quyền';
         roleBadge.className = 'sidebar-role-badge member';
       } else {
         const role = _userRole || 'viewer';
@@ -9106,18 +9109,18 @@ function applyRoleUI(){
     ['dashboard','assets','events','license','dntt','procurement','repairs','roles','auditlog','fuji']
       .forEach(t => show('tab-'+t, false));
     // Show HCQT tab + section header
-    show('tab-hcqt', true);
+    show('tab-hcqt', HCQT_BAT);
     const hcqtSec = document.querySelector('.sidebar-section.hcqt-section');
-    if(hcqtSec) hcqtSec.style.display = '';
+    if(hcqtSec) hcqtSec.style.display = HCQT_BAT ? '' : 'none';
     // Ẩn IT topbar buttons
     ['btn-add-asset','btn-sync-asset','btn-export-asset','btn-sync-emp','global-search'].forEach(id => show(id, false));
     // Ẩn context switcher
     show('ctx-switcher-block', false);
     // Role badge
     const badge = document.getElementById('role-badge');
-    if(badge){ badge.textContent = 'HCQT'; badge.style.color = '#0a5c36'; badge.style.display = ''; }
+    if(badge){ badge.textContent = HCQT_BAT ? 'HCQT' : 'Chưa có quyền'; badge.style.color = '#0a5c36'; badge.style.display = ''; }
     const rbSidebar = document.getElementById('sidebar-role-badge');
-    if(rbSidebar){ rbSidebar.textContent = 'HCQT'; rbSidebar.className = 'sidebar-role-badge member'; }
+    if(rbSidebar){ rbSidebar.textContent = HCQT_BAT ? 'HCQT' : 'Chưa có quyền'; rbSidebar.className = 'sidebar-role-badge member'; }
     _updateTopbarUser();
     return;
   }
@@ -9128,16 +9131,16 @@ function applyRoleUI(){
     ['dashboard','events','license','dntt','procurement','repairs','roles','auditlog','fuji']
       .forEach(t => show('tab-'+t, false));
     show('tab-assets', true);
-    show('tab-hcqt',   true);
+    show('tab-hcqt',   HCQT_BAT);
     const hcqtSecEl = document.querySelector('.sidebar-section.hcqt-section');
-    if(hcqtSecEl) hcqtSecEl.style.display = '';
+    if(hcqtSecEl) hcqtSecEl.style.display = HCQT_BAT ? '' : 'none';
     // Ẩn các nút thêm/sửa/xóa/sync (chỉ xem)
     ['btn-add-asset','btn-sync-asset','btn-export-asset','btn-set-ttg','ctx-switcher-block'].forEach(id => show(id, false));
     // Badge
     const badge = document.getElementById('role-badge');
-    if(badge){ badge.innerHTML = 'HCQT <span style="font-size:9px;opacity:.7">(it)</span>'; badge.style.color = '#4b6442'; badge.style.display = ''; }
+    if(badge){ badge.innerHTML = HCQT_BAT ? 'HCQT <span style="font-size:9px;opacity:.7">(it)</span>' : 'Viewer'; badge.style.color = '#4b6442'; badge.style.display = ''; }
     const rbSidebar = document.getElementById('sidebar-role-badge');
-    if(rbSidebar){ rbSidebar.innerHTML = 'HCQT <span style="font-size:10px;opacity:.65;font-weight:400">(it)</span>'; rbSidebar.className = 'sidebar-role-badge member'; }
+    if(rbSidebar){ rbSidebar.innerHTML = HCQT_BAT ? 'HCQT <span style="font-size:10px;opacity:.65;font-weight:400">(it)</span>' : 'Viewer'; rbSidebar.className = 'sidebar-role-badge member'; }
     _updateTopbarUser();
     return;
   }
@@ -9204,10 +9207,10 @@ function applyRoleUI(){
 
   // ── HCQT tab visibility: chỉ show cho đúng đối tượng ─────────────────────
   {
-    const showHCQTTab = _isHCQTUser                   // HCQT-only user
+    const showHCQTTab = HCQT_BAT && (_isHCQTUser      // HCQT-only user
                      || _hcqtHasITAccess              // HCQT user + IT grant
                      || isGlobalAdmin                 // IT Global Admin / Admin
-                     || isCompanyAdmin;               // Company Admin (optional)
+                     || isCompanyAdmin);              // Company Admin (optional)
     const hcqtTabEl  = document.getElementById('tab-hcqt');
     const hcqtSecEl  = document.querySelector('.sidebar-section.hcqt-section');
     if(hcqtTabEl)  hcqtTabEl.style.display  = showHCQTTab ? '' : 'none';
@@ -9301,7 +9304,7 @@ function switchTab(t){
   if(t==='roles'){
     renderRolesTable();
     // Hiện section HCQT roles chỉ cho global_admin / admin
-    const isTopAdmin = _userRole === 'global_admin' || _userRole === 'admin';
+    const isTopAdmin = HCQT_BAT && (_userRole === 'global_admin' || _userRole === 'admin');
     const hcqtSec = document.getElementById('hcqt-roles-section');
     if(hcqtSec){
       hcqtSec.style.display = isTopAdmin ? 'block' : 'none';
@@ -21902,6 +21905,7 @@ async function hcqtSpFetch(path,opts={}){
 const HCQT_SEL = 'Id,Title,MaTaiSan,AnhUrl,LoaiTaiSan,NhomTaiSan,HangSanXuat,Model,SoSerial,MauSac,SoLuong,ToaNha,Tang,PhongViTri,KhuVuc,NguoiPhuTrach,EmailPhuTrach,BoPhanSuDung,TinhTrang,MucDoHao,GhiChuTinhTrang,NgayKiemKe,KetQuaKiemKe,NgayMua,NguyenGia,NguonMua,SoHoaDon,ThoiGianKhauHao,NhomKhauHao,ChuKyBaoTri,NgayBaoTriGanNhat,NgayBaoTriTiepTheo,DonViBaoTri,ChiPhiBaoTri,LichSuSuaChua,GhiChu,Created,Modified,DonViTinh,TonToiThieu,TonBanDau';
 
 async function hcqtSync(silent=false){
+  if(!HCQT_BAT) return;
   const hasAuth = typeof _msalAccount!=='undefined' && _msalAccount;
   if(!hasAuth){ if(!silent) toast('Vui lòng đăng nhập Microsoft 365 trước','warn'); return; }
   try{
@@ -21998,6 +22002,13 @@ function hcqtToggleSidebar(){
 }
 
 function hcqtOnTabOpen(){
+  if(!HCQT_BAT){
+    // Người chỉ có quyền HC Quản trị: báo rõ, không mở dữ liệu tài sản CNTT cho họ
+    document.getElementById('hcqt-app').innerHTML = '<div style="max-width:520px;padding:48px 4px">'
+      + '<h2 class="de-trang">Phần HC Quản trị đã ngừng</h2>'
+      + '<p style="margin-top:12px;line-height:1.6">Tài khoản của bạn chưa có quyền xem tài sản CNTT. Cần dùng QLTS thì liên hệ Phòng CNTT để được cấp quyền.</p></div>';
+    return;
+  }
   hcqtLoadLocal();
   hcqtLoadCapPhat();
   vatTuLoadLocal();
