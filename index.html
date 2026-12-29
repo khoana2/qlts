@@ -960,16 +960,6 @@ input[type=checkbox].row-cb{
 .btn-icon-ph i.ph{font-size:14px;line-height:1;}
 /* ── Row action dropdown ── */
 .row-actions{display:inline-flex;align-items:center;gap:3px;}
-.row-more-wrap{position:relative;display:inline-block;}
-.row-more-btn{padding:3px 6px!important;font-size:13px!important;color:var(--muted)!important;line-height:1;border:1px solid transparent!important;border-radius:5px!important;background:transparent!important;cursor:pointer;}
-.row-more-btn:hover{background:var(--surface2)!important;border-color:var(--border)!important;color:var(--fg)!important;}
-.row-more-menu{display:none;position:absolute;right:0;top:calc(100% + 2px);background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.12);min-width:140px;z-index:9999;padding:4px 0;}
-.row-more-menu.open{display:block;}
-.row-more-menu button{display:flex;align-items:center;gap:7px;width:100%;padding:7px 12px;background:none;border:none;cursor:pointer;font-size:12px;color:var(--fg);white-space:nowrap;text-align:left;}
-.row-more-menu button:hover{background:var(--surface2);}
-.row-more-menu button.danger{color:#DC2626;}
-.row-more-menu button.danger:hover{background:#FEF2F2;}
-.row-more-menu .menu-sep{border:none;border-top:1px solid var(--border);margin:3px 0;}
 .action-btn:hover{background:#F1F5F9;border-color:#CBD5E1;}
 .action-btn.edit:hover{background:#EFF6FF;border-color:#BFDBFE;color:#2563EB;}
 .action-btn.del:hover{background:#FEF2F2;border-color:#FECACA;color:#DC2626;}
@@ -1110,81 +1100,71 @@ tr:hover .eye-btn{
 .al-diff .al-old{color:#ef4444;text-decoration:line-through;}
 .al-diff .al-new{color:#16a34a;}
 
-/* ── License Calendar View ────────────────────────────────────── */
-#lic-calendar-wrap{display:none;margin-top:10px;}
-#lic-calendar-wrap.open{display:block;}
-.lc-nav{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:8px 4px 12px;
+/* ── Contracts: dải 12 tháng, danh sách theo mức gấp, ngăn chi tiết ── */
+#view-license button{font-family:inherit;}
+#view-license :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.hd-exp{background:#fdecec;color:#b91c1c;}
+.hd-warn{background:#fff1dc;color:#a34a00;}
+.hd-ok{background:#ecebfd;color:#3730a3;}
+.hd-nohd{background:#eef0f4;color:var(--muted);}
+.hd-dai{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;margin-top:14px;}
+.hd-dai-dau{display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+.hd-dai-dau h3{font-size:15px;font-weight:700;margin:0;}
+.hd-dai-dau span{font-size:12px;color:var(--muted);}
+.hd-dai-cuon{overflow-x:auto;}
+.hd-thang{display:grid;grid-template-columns:repeat(13,minmax(88px,1fr));gap:6px;padding:3px;}
+.hd-thang button{height:158px;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;text-align:left;padding:7px 6px;border:1px solid transparent;border-radius:10px;background:var(--surface2);color:var(--text);cursor:pointer;}
+.hd-thang button:hover{border-color:#b9b5f8;}
+.hd-thang button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+.hd-thang span{display:block;font-size:12px;line-height:1.25;padding:4px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hd-thang b{font-size:12px;padding:5px 2px 0;border-top:1px solid var(--border);white-space:nowrap;}
+.hd-tabs{display:flex;gap:4px;overflow-x:auto;margin-top:14px;padding:3px;}
+.hd-tabs button{border:0;background:none;padding:9px 14px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer;}
+.hd-tabs button:hover{color:var(--text);}
+.hd-tabs button[aria-pressed=true]{background:var(--text);color:#fff;}
+.hd-ds{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-top:10px;padding:0 12px 8px;}
+.hd-nhom{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:18px 8px 8px;border-bottom:2px solid var(--text);}
+.hd-nhom h3{font-size:15px;font-weight:700;margin:0;}
+.hd-nhom span{font-size:13px;color:var(--muted);}
+.hd-nhom .hd-tong{margin-left:auto;font-variant-numeric:tabular-nums;}
+.hd-dong{display:grid;grid-template-columns:38px minmax(0,2.4fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.2fr) 100px;gap:14px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--border);cursor:pointer;}
+.hd-dong:hover{background:var(--surface2);}
+.hd-dong.mo{background:#ecebfd;}
+.hd-icon{width:38px;height:38px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;font-size:19px;color:var(--accent);flex:none;}
+.hd-ten{display:block;max-width:100%;border:0;background:none;padding:0;font-size:14px;font-weight:700;color:var(--text);text-align:left;cursor:pointer;overflow-wrap:anywhere;}
+.hd-phu{display:block;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere;}
+.hd-cty{font-size:13px;overflow-wrap:anywhere;}
+.hd-han b{display:block;font-size:13.5px;}
+.hd-han.exp b{color:#b91c1c;}
+.hd-han.warn b{color:#a34a00;}
+.hd-so{text-align:right;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;}
+.hd-so .hd-phu{font-weight:400;}
+.hd-nut{text-align:right;}
+.hd-goi{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,2fr) minmax(0,1.2fr) 104px;gap:16px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--border);}
+.hd-goi i.hd-thanh{display:block;height:18px;border-radius:4px;background:var(--accent);}
+/* Ngăn chi tiết: nằm trên thanh dưới mobile (140) nhưng dưới modal (200) */
+#lic-chitiet{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:#fff;box-shadow:-12px 0 40px rgba(30,41,59,.2);padding:18px;overflow-y:auto;z-index:160;}
+#lic-chitiet[hidden]{display:none;}
+.hd-ct-dau{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;}
+.hd-ct-dau div{flex:1;min-width:0;}
+.hd-ct-dau h3{font-size:18px;line-height:1.25;margin:0;overflow-wrap:anywhere;}
+.hd-ct-han{border-radius:12px;padding:14px;margin-bottom:14px;font-size:13px;}
+.hd-ct-han b{display:block;font-size:22px;line-height:1.25;}
+#lic-chitiet dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:9px 12px;margin:0 0 18px;font-size:13px;}
+#lic-chitiet dt{color:var(--muted);}
+#lic-chitiet dd{margin:0;font-weight:600;overflow-wrap:anywhere;white-space:pre-line;}
+.hd-ct-nut{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.hd-ct-nut .btn{justify-content:center;padding:10px 12px;font-size:13px;}
+@media(max-width:900px){
+  .hd-dong{grid-template-columns:38px minmax(0,1fr) auto;gap:4px 12px;}
+  .hd-dong .hd-cty{grid-column:2;grid-row:2;}
+  .hd-dong .hd-han{grid-column:2;grid-row:3;}
+  .hd-dong .hd-so{grid-column:3;grid-row:1;}
+  .hd-dong .hd-nut{grid-column:3;grid-row:2 / span 2;}
+  .hd-goi{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;}
+  .hd-goi>:nth-child(2){grid-column:1 / -1;grid-row:2;}
+  .hd-goi>:nth-child(4){grid-column:1 / -1;}
 }
-.lc-nav-title{font-size:15px;font-weight:700;color:var(--text);}
-.lc-nav-btns{display:flex;gap:6px;}
-.lc-nav-btns button{
-  background:var(--panel2);border:1px solid var(--border);
-  border-radius:8px;padding:4px 12px;cursor:pointer;
-  font-size:12px;font-weight:600;color:var(--accent);
-  transition:background .15s;
-}
-.lc-nav-btns button:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
-.lc-grid{
-  display:grid;grid-template-columns:repeat(7,1fr);
-  gap:4px;
-}
-.lc-dow{
-  text-align:center;font-size:11px;font-weight:700;
-  color:var(--muted);padding:4px 0 6px;letter-spacing:.5px;
-}
-.lc-dow:first-child{color:#ef4444;}/* CN */
-.lc-dow:last-child{color:#ef4444;}/* T7 */
-.lc-cell{
-  min-height:70px;background:var(--panel);border:1px solid var(--border);
-  border-radius:10px;padding:6px 7px 5px;cursor:pointer;
-  transition:box-shadow .15s,background .15s;position:relative;
-  display:flex;flex-direction:column;gap:3px;
-}
-.lc-cell:hover{box-shadow:0 2px 12px rgba(99,102,241,.14);background:var(--panel2);}
-.lc-cell.empty{background:transparent;border-color:transparent;cursor:default;pointer-events:none;}
-.lc-cell.today{
-  border-color:var(--accent);
-  box-shadow:0 0 0 1.5px var(--accent);
-}
-.lc-cell.today .lc-day{color:var(--accent);font-weight:800;}
-.lc-day{font-size:12px;font-weight:600;color:var(--text);line-height:1;}
-.lc-cell.other-month .lc-day{color:var(--muted);opacity:.5;}
-.lc-dot{
-  font-size:10px;line-height:1.35;border-radius:5px;
-  padding:1px 5px;font-weight:600;white-space:nowrap;overflow:hidden;
-  text-overflow:ellipsis;max-width:100%;
-}
-.lc-dot.exp{background:#fee2e2;color:#b91c1c;}
-.lc-dot.crit{background:#fef3c7;color:#b45309;}
-.lc-dot.warn{background:#ecfdf5;color:#065f46;}
-.lc-dot.more{background:var(--panel2);color:var(--muted);font-style:italic;}
-/* Popover */
-#lc-popover{
-  display:none;position:fixed;z-index:3000;
-  background:#fff;border-radius:12px;
-  box-shadow:0 8px 30px rgba(30,27,75,.18);
-  padding:12px 14px;width:280px;max-height:320px;overflow-y:auto;
-}
-#lc-popover.open{display:block;}
-#lc-popover .lcp-date{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);}
-.lcp-item{
-  display:flex;flex-direction:column;padding:6px 0;
-  border-bottom:1px solid var(--border);
-}
-.lcp-item:last-child{border-bottom:none;}
-.lcp-item .lcp-name{font-size:12px;font-weight:700;color:var(--text);}
-.lcp-item .lcp-meta{font-size:10.5px;color:var(--muted);margin-top:2px;}
-.lcp-item .lcp-badge{font-size:10px;font-weight:700;border-radius:5px;padding:1px 6px;display:inline-block;margin-top:3px;}
-.lcp-badge.exp{background:#fee2e2;color:#b91c1c;}
-.lcp-badge.crit{background:#fef3c7;color:#b45309;}
-.lcp-badge.warn{background:#d1fae5;color:#065f46;}
-.lcp-badge.ok{background:#e0e7ff;color:#3730a3;}
-/* Legend */
-.lc-legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px 0 4px;font-size:11px;}
-.lc-legend-item{display:flex;align-items:center;gap:5px;color:var(--muted);}
-.lc-legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
 /* AI badge */
 .sa-ai-badge{
   font-size:10px;padding:1px 6px;border-radius:10px;margin-left:auto;flex-shrink:0;
@@ -3280,64 +3260,19 @@ tbody tr.selected td{ background:#ede9fe!important; border-bottom-color:#c4b5fd;
   <!-- ══════════════ LICENSE VIEW ══════════════ -->
   <div class="view" id="view-license">
 
-    <!-- Stats bar gọn cho Contracts -->
-    <div style="display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap;">
-      <div style="display:flex;align-items:center;gap:6px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:6px 14px;">
-        <i class="ph ph-files" style="font-size:16px;color:#3B82F6;"></i>
-        <span id="lic-kpi-total" style="font-size:20px;font-weight:800;color:#1D4ED8;line-height:1;">0</span>
-        <span style="font-size:11px;color:#3B82F6;font-weight:600;">Tổng</span>
-      </div>
-      <div style="color:var(--border);font-size:18px;font-weight:300;">|</div>
-      <div style="display:flex;align-items:center;gap:5px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:6px 14px;">
-        <i class="ph ph-check-circle" style="font-size:15px;color:#22C55E;"></i>
-        <span id="lic-kpi-ok" style="font-size:20px;font-weight:800;color:#16A34A;line-height:1;">0</span>
-        <span style="font-size:11px;color:#22C55E;font-weight:600;">Còn hạn</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:5px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:6px 14px;">
-        <i class="ph ph-warning" style="font-size:15px;color:#F59E0B;"></i>
-        <span id="lic-kpi-warn" style="font-size:20px;font-weight:800;color:#D97706;line-height:1;">0</span>
-        <span style="font-size:11px;color:#F59E0B;font-weight:600;">Sắp hết (&lt;30 ngày)</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:5px;background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:6px 14px;">
-        <i class="ph ph-x-circle" style="font-size:15px;color:#EF4444;"></i>
-        <span id="lic-kpi-exp" style="font-size:20px;font-weight:800;color:#DC2626;line-height:1;">0</span>
-        <span style="font-size:11px;color:#EF4444;font-weight:600;">Đã hết hạn</span>
-      </div>
+    <!-- Dải 12 tháng: contract hết hạn theo tháng, bấm để lọc -->
+    <div class="hd-dai">
+      <div class="hd-dai-dau"><h3>Hết hạn trong 12 tháng tới</h3><span>Bấm vào một tháng để lọc danh sách</span></div>
+      <div class="hd-dai-cuon"><div class="hd-thang" id="lic-thang"></div></div>
     </div>
 
-    <!-- Bảng tóm tắt giá trị theo gói -->
-    <div id="lic-summary-wrap" style="margin-top:12px;background:var(--surface2);border-radius:10px;padding:12px 16px;display:none;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-        <div style="font-size:12px;font-weight:700;color:var(--accent2);display:flex;align-items:center;gap:5px;"><i class="ph ph-currency-circle-dollar"></i> Tổng giá trị theo gói</div>
-        <button id="lic-summary-toggle" onclick="toggleLicSummary()" title="Thu gọn / Mở rộng"
-          style="background:none;border:1px solid var(--border);cursor:pointer;font-size:11px;color:var(--muted);padding:2px 8px;border-radius:6px;line-height:1.6;">▾ Thu gọn</button>
-      </div>
-      <div id="lic-summary-body">
-        <table style="width:100%;border-collapse:collapse;font-size:12px;" id="lic-summary-table">
-          <thead>
-            <tr style="color:var(--muted);border-bottom:1px solid var(--border);">
-              <th style="text-align:left;padding:4px 8px;font-weight:600;">Gói / Công ty</th>
-              <th style="text-align:right;padding:4px 8px;font-weight:600;white-space:nowrap;width:1px;">Giá trị</th>
-            </tr>
-          </thead>
-          <tbody id="lic-summary-tbody"></tbody>
-          <tfoot id="lic-summary-tfoot"></tfoot>
-        </table>
-      </div>
-    </div>
+    <div class="hd-tabs" id="lic-tabs"></div>
 
-    <div class="filter-bar" style="margin-top:12px;">
+    <div class="filter-bar" style="margin-top:8px;">
       <div class="search-wrap">
         <i class="ph ph-magnifying-glass" style="font-size:14px;color:var(--muted);flex-shrink:0;"></i>
         <input type="text" id="lic-search" placeholder="Tìm tên, số hợp đồng, nhà cung cấp, tên miền…" oninput="renderLicenses()"/>
       </div>
-      <select class="fsel" id="lic-filter-status" onchange="renderLicenses()">
-        <option value="">📋 Tất cả trạng thái</option>
-        <option value="ok">✅ Còn hạn</option>
-        <option value="warn">⚠️ Sắp hết hạn</option>
-        <option value="exp">❌ Đã hết hạn</option>
-        <option value="nohd">— Không có hạn</option>
-      </select>
       <select class="fsel" id="lic-filter-type" onchange="renderLicenses()">
         <option value="">🗂 Tất cả loại</option>
         <option value="Software">💿 Software</option>
@@ -3348,79 +3283,22 @@ tbody tr.selected td{ background:#ede9fe!important; border-bottom-color:#c4b5fd;
         <option value="Other">📄 Other</option>
       </select>
       <select class="fsel" id="lic-filter-goi" onchange="renderLicenses()">
-        <option value="">📦 Gói / Nhóm</option>
+        <option value="">📦 Gói</option>
       </select>
       <select class="fsel" id="lic-filter-company" onchange="renderLicenses()">
         <option value="">🏬 Công ty</option>
       </select>
       <span class="filter-count" id="lic-count"></span>
       <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <button class="btn btn-icon-ph" id="lic-cal-btn" onclick="toggleLicCalendar()" title="Xem dạng lịch"><i class="ph ph-calendar-dots"></i> Lịch</button>
-        <button class="btn btn-icon-ph" id="lic-group-btn" onclick="toggleLicGroup()" title="Gom nhóm theo gói"><i class="ph ph-package"></i> Nhóm theo gói</button>
+        <button class="btn btn-icon-ph" id="lic-view-btn" onclick="licDoiCheDoXem()"><i class="ph ph-chart-bar-horizontal"></i> Giá trị theo gói</button>
         <button class="btn btn-icon-ph" id="btn-export-lic" onclick="exportLicenseExcel()" title="Xuất Excel"><i class="ph ph-file-xls"></i> Export Excel</button>
         <button class="btn btn-icon-ph" id="lic-sync-btn" onclick="licSyncSP()" style="display:none"><i class="ph ph-arrows-clockwise"></i> Sync SP</button>
         <button class="btn primary btn-icon-ph" id="btn-lic-add" onclick="openLicenseAdd()"><i class="ph ph-plus"></i> Thêm Contract</button>
       </div>
     </div>
 
-    <div class="table-card" id="lic-table-card" style="margin-top:10px;">
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Type</th>
-              <th>Tên / Tên miền</th>
-              <th>Gói</th>
-              <th>Công ty</th>
-              <th>Số hợp đồng</th>
-              <th>Nhà CC</th>
-              <th>Số lượng</th>
-              <th>Giá trị</th>
-              <th>Ngày mua</th>
-              <th>Hết hạn</th>
-              <th>Trạng thái</th>
-              <th>Ghi chú</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="lic-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ── Calendar View ───────────────────────────────── -->
-    <div id="lic-calendar-wrap">
-      <div class="lc-nav">
-        <div class="lc-nav-title" id="lc-month-title">Tháng 1 / 2026</div>
-        <div class="lc-nav-btns">
-          <button onclick="lcNav(-1)"><i class="ph ph-caret-left"></i></button>
-          <button onclick="lcNavToday()">Hôm nay</button>
-          <button onclick="lcNav(1)"><i class="ph ph-caret-right"></i></button>
-        </div>
-      </div>
-      <div class="lc-legend">
-        <div class="lc-legend-item"><div class="lc-legend-dot" style="background:#ef4444;"></div>Đã hết hạn</div>
-        <div class="lc-legend-item"><div class="lc-legend-dot" style="background:#f59e0b;"></div>Còn ≤ 30 ngày</div>
-        <div class="lc-legend-item"><div class="lc-legend-dot" style="background:#22c55e;"></div>Còn > 30 ngày</div>
-      </div>
-      <div class="lc-grid" id="lc-grid-dow">
-        <div class="lc-dow">CN</div>
-        <div class="lc-dow">T2</div>
-        <div class="lc-dow">T3</div>
-        <div class="lc-dow">T4</div>
-        <div class="lc-dow">T5</div>
-        <div class="lc-dow">T6</div>
-        <div class="lc-dow">T7</div>
-      </div>
-      <div class="lc-grid" id="lc-grid-cells" style="margin-top:3px;"></div>
-    </div>
-
-    <!-- Popover for day details -->
-    <div id="lc-popover">
-      <div class="lcp-date" id="lcp-date-label"></div>
-      <div id="lcp-items"></div>
-    </div>
+    <div class="hd-ds" id="lic-ds"></div>
+    <aside id="lic-chitiet" aria-label="Chi tiết contract" hidden></aside>
 
   </div>
 
@@ -9130,8 +9008,8 @@ function applyRoleUI(){
   // ── License tab ──
   show('lic-sync-btn',    canSync);
   show('btn-lic-add',     canAdd);
-  showAll('btn-edit-lic', canEdit);
-  showAll('btn-del-lic',  canDel);
+  // Nút Sửa/Xóa/Gia hạn vẽ theo quyền — đang mở tab thì vẽ lại khi quyền đổi
+  if(document.getElementById('view-license').classList.contains('active')) renderLicenses();
 
   // ── Export ──
   show('btn-export-lic',  canExp);
@@ -14659,8 +14537,6 @@ const LIC_STORE_KEY        = 'qlts_v14_licenses';
 const LIC_ATTACH_TAGS_KEY  = 'qlts_v14_lic_attach_tags';
 let licenses = [];
 let _licensesLoaded = false;
-let _licSummaryCollapsed = false;
-let _licGoiCollapsed     = {}; // { goiIdx: bool }
 // Tag: { licId: ['file1.pdf', 'file2.pdf', ...] } — file nào thuộc dòng nào
 let _licAttachTags = {};
 // Chế độ attach hiện tại: 'lic' (lọc theo licId) | 'goi' (hiện tất cả)
@@ -14751,246 +14627,11 @@ function licDiff(ngayHetHan){
   if(!ngayHetHan) return null;
   return Math.round((new Date(ngayHetHan) - new Date()) / 86400000);
 }
-function licStatusBadge(diff){
-  if(diff===null) return '<span style="color:var(--muted)">— Không hạn</span>';
-  if(diff<0)      return `<span style="color:var(--red)">❌ Hết hạn ${Math.abs(diff)}d trước</span>`;
-  if(diff<=15)    return `<span style="color:var(--red)">🔴 Còn ${diff} ngày!</span>`;
-  if(diff<=30)    return `<span style="color:var(--orange)">🟠 Còn ${diff} ngày</span>`;
-  if(diff<=90)    return `<span style="color:var(--yellow)">⚠️ Còn ${diff} ngày</span>`;
-  return `<span style="color:var(--green)">✅ Còn ${diff} ngày</span>`;
-}
 function licStatusKey(diff){
   if(diff===null) return 'nohd';
   if(diff<0)      return 'exp';
   if(diff<=30)    return 'warn';
   return 'ok';
-}
-
-// ─── Số lượng display ────────────────────────────────────────────
-function seatBar(tongSeat, donVi){
-  if(tongSeat == null) return `<span style="color:var(--muted)">—</span>`;
-  const unit = donVi ? ` <span style="font-size:10px;color:var(--muted);">${esc(donVi)}</span>` : '';
-  return `<span>${tongSeat.toLocaleString('vi-VN')}${unit}</span>`;
-}
-
-// ─── Group-by toggle state ────────────────────────────────────────
-let _licGroupByGoi = false;
-function toggleLicGroup(){
-  _licGroupByGoi = !_licGroupByGoi;
-  const btn = document.getElementById('lic-group-btn');
-  if(btn){
-    btn.textContent = _licGroupByGoi ? '📋 Bỏ nhóm' : '📦 Nhóm theo gói';
-    btn.style.background = _licGroupByGoi ? 'var(--accent2)' : '';
-    btn.style.color = _licGroupByGoi ? '#fff' : '';
-  }
-  renderLicenses();
-}
-
-// ─── Render 1 license row ─────────────────────────────────────────
-// inGroup=true → trong chế độ nhóm theo gói, hợp đồng ở group header
-function _licTypeBadge(type){
-  const map = {
-    'Software': {icon:'ph-disc',        color:'#3B82F6', bg:'#EFF6FF'},
-    'Domain':   {icon:'ph-globe',       color:'#7C3AED', bg:'#F5F3FF'},
-    'Hosting':  {icon:'ph-hard-drives', color:'#059669', bg:'#F0FDF4'},
-    'Cloud':    {icon:'ph-cloud',       color:'#0284C7', bg:'#F0F9FF'},
-    'Internet': {icon:'ph-wifi-high',   color:'#DB2777', bg:'#FDF2F8'},
-    'Other':    {icon:'ph-file-text',   color:'#6B7280', bg:'#F9FAFB'},
-  };
-  const t = map[type] || map['Other'];
-  return `<span style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700;background:${t.bg};color:${t.color};">
-    <i class="ph ${t.icon}" style="font-size:11px;"></i>${type||'Software'}
-  </span>`;
-}
-
-function _licRow(l, i, hideGoi, inGroup){
-  const diff = licDiff(l.ngayHetHan);
-  const keyMask = l.key ? (l.key.length>12 ? l.key.substring(0,8)+'…'+l.key.slice(-4) : l.key) : '—';
-  const attachBtn = inGroup
-    ? `<button class="btn btn-icon-ph" style="padding:3px 8px;font-size:11px;color:var(--orange);" title="Phụ lục / Addendum của dòng này" onclick="openLicenseAttachments('${l.id}')"><i class="ph ph-paperclip"></i> PL</button>`
-    : `<button class="btn btn-icon-ph" style="padding:3px 8px;font-size:11px;color:var(--orange);" title="Hồ sơ & Đính kèm" onclick="openLicenseAttachments('${l.id}')"><i class="ph ph-paperclip"></i></button>`;
-
-  // Highlight row khi sắp/đã hết hạn
-  const rowStyle = diff !== null && diff < 0
-    ? 'background:#FEF2F2;'
-    : diff !== null && diff <= 30
-      ? 'background:#FFFBEB;'
-      : '';
-
-  // Domain: hiện thêm DNS + auto-renew trong tooltip
-  const domainExtra = (l.type==='Domain'||l.type==='Hosting') && (l.dns||l.autoRenew||l.mucDich)
-    ? `<div style="font-size:10px;color:var(--muted);margin-top:2px;">
-        ${l.dns ? `<span>DNS: ${esc(l.dns)}</span>` : ''}
-        ${l.autoRenew ? ` · Auto-renew: ${l.autoRenew==='yes'?'✅':'❌'}` : ''}
-        ${l.mucDich ? ` · ${esc(l.mucDich)}` : ''}
-      </div>`
-    : '';
-
-  return `<tr data-id="${l.id}" style="${rowStyle}">
-    <td style="color:var(--muted);font-size:11px;">${i}</td>
-    <td>${_licTypeBadge(l.type||'Software')}</td>
-    <td><strong>${esc(l.ten||'—')}</strong>${domainExtra}</td>
-    <td style="font-size:11px;color:var(--accent2);">${hideGoi ? '' : esc(l.goi||'—')}</td>
-    <td style="font-size:11px;font-weight:600;">${esc(l.congTy||'—')}</td>
-    <td style="font-family:monospace;font-size:11px;" title="${esc(l.key||'')}">${esc(keyMask)}</td>
-    <td>${esc(l.ncc||'—')}</td>
-    <td>${seatBar(l.tongSeat, l.donVi)}</td>
-    <td style="font-size:12px;text-align:right;">${fmtMoney(l.giaTri, l.tienTe)}</td>
-    <td style="font-size:12px;">${l.ngayMua||'—'}</td>
-    <td style="font-size:12px;font-weight:${diff!==null&&diff<=30?'700':'400'}">${l.ngayHetHan||'—'}</td>
-    <td>${licStatusBadge(diff)}</td>
-    <td style="font-size:11px;color:var(--muted);max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(l.ghichu||'')}">${esc(l.ghichu||'')}</td>
-    <td style="white-space:nowrap;">
-      <div class="row-actions">
-        <button class="btn btn-edit-lic btn-icon-ph" style="padding:3px 8px;font-size:11px;" title="Chỉnh sửa" onclick="openLicenseEdit('${l.id}')"><i class="ph ph-pencil-simple"></i> Sửa</button>
-        <div class="row-more-wrap">
-          <button class="row-more-btn" onclick="toggleRowMenu(this)" title="Thêm hành động">···</button>
-          <div class="row-more-menu">
-            <button onclick="quickRenewLicense('${l.id}');closeRowMenus()">
-              <i class="ph ph-arrow-clockwise" style="color:#059669;"></i> Gia hạn
-            </button>
-            <button onclick="openLicenseAttachments('${l.id}');closeRowMenus()">
-              <i class="ph ph-paperclip" style="color:var(--orange);"></i> ${inGroup ? 'Phụ lục' : 'Đính kèm'}
-            </button>
-            <hr class="menu-sep">
-            <button class="danger" onclick="confirmDeleteLicense('${l.id}');closeRowMenus()">
-              <i class="ph ph-trash"></i> Xóa
-            </button>
-          </div>
-        </div>
-        ${l.spId ? '<span title="Đã sync SP" style="font-size:12px;color:var(--accent2);"><i class="ph ph-cloud-check"></i></span>' : ''}
-      </div>
-    </td>
-  </tr>`;
-}
-
-// ─── Render table ─────────────────────────────────────────────────
-// ─── Toggle toàn bộ bảng summary ─────────────────────────────────
-// ── Dropdown menu cho action row ──────────────────────────────────────
-function toggleRowMenu(btn){
-  const menu = btn.nextElementSibling;
-  const isOpen = menu.classList.contains('open');
-  closeRowMenus();
-  if(!isOpen) menu.classList.add('open');
-}
-function closeRowMenus(){
-  document.querySelectorAll('.row-more-menu.open').forEach(m => m.classList.remove('open'));
-}
-// Đóng menu khi click ra ngoài
-document.addEventListener('click', e => {
-  if(!e.target.closest('.row-more-wrap')) closeRowMenus();
-}, true);
-
-function toggleLicSummary(){
-  _licSummaryCollapsed = !_licSummaryCollapsed;
-  const body = document.getElementById('lic-summary-body');
-  const btn  = document.getElementById('lic-summary-toggle');
-  if(body) body.style.display = _licSummaryCollapsed ? 'none' : '';
-  if(btn)  btn.textContent   = _licSummaryCollapsed ? '▸ Mở rộng' : '▾ Thu gọn';
-}
-
-// ─── Toggle expand/collapse từng gói (nhiều công ty) ──────────────
-function toggleLicGoiRows(idx){
-  _licGoiCollapsed[idx] = !_licGoiCollapsed[idx];
-  const isCol = _licGoiCollapsed[idx];
-  document.querySelectorAll(`[data-goi-idx="${idx}"]`).forEach(tr=>{
-    tr.style.display = isCol ? 'none' : '';
-  });
-  const chev = document.querySelector(`[data-goi-chevron="${idx}"]`);
-  if(chev) chev.textContent = isCol ? '▸' : '▾';
-}
-
-// ─── Bảng tóm tắt giá trị theo gói × công ty ─────────────────────
-function renderLicSummary(list){
-  const wrap  = document.getElementById('lic-summary-wrap');
-  const tbody = document.getElementById('lic-summary-tbody');
-  const tfoot = document.getElementById('lic-summary-tfoot');
-  if(!wrap || !tbody || !tfoot) return;
-
-  // Lọc ra những dòng có giá trị
-  const withVal = list.filter(l => l.giaTri != null && l.giaTri !== '');
-  if(!withVal.length){ wrap.style.display='none'; return; }
-
-  // Build map: { goi: { congTy: { cur: total } } }
-  const map = {};
-  withVal.forEach(l=>{
-    const g   = l.goi   || '— Không có gói';
-    const co  = l.congTy|| '—';
-    const cur = l.tienTe|| 'VND';
-    const val = parseFloat(l.giaTri||0);
-    if(!map[g])      map[g] = {};
-    if(!map[g][co])  map[g][co] = {};
-    map[g][co][cur] = (map[g][co][cur]||0) + val;
-  });
-
-  const fmt = (val, cur) => val.toLocaleString(cur==='VND'?'vi-VN':'en-US') + ' ' + cur;
-
-  let rows = '';
-  const grandTotal = {};
-  const goiKeys = Object.keys(map).sort((a,b)=>a.localeCompare(b,'vi'));
-
-  goiKeys.forEach((goi, goiIdx)=>{
-    const coKeys = Object.keys(map[goi]).sort((a,b)=>a.localeCompare(b,'vi'));
-    // Tổng gói
-    const goiTotal = {};
-    coKeys.forEach(co=>{
-      Object.entries(map[goi][co]).forEach(([cur,val])=>{
-        goiTotal[cur] = (goiTotal[cur]||0) + val;
-        grandTotal[cur] = (grandTotal[cur]||0) + val;
-      });
-    });
-    const goiTotStr = Object.entries(goiTotal).map(([c,v])=>fmt(v,c)).join(' + ');
-
-    if(coKeys.length === 1){
-      // 1 công ty → gộp: "Gói · CT"
-      rows += `<tr style="border-bottom:1px solid var(--border);">
-        <td style="padding:5px 8px;">
-          <span style="font-weight:600;">${esc(goi)}</span>
-          <span style="color:var(--muted);font-size:11px;margin-left:6px;">· ${esc(coKeys[0])}</span>
-        </td>
-        <td style="padding:5px 8px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">${goiTotStr}</td>
-      </tr>`;
-    } else {
-      // Nhiều công ty → dòng gói tổng có thể expand/collapse
-      const isCol  = _licGoiCollapsed[goiIdx] || false;
-      const chev   = isCol ? '▸' : '▾';
-      const nCo    = coKeys.length;
-      rows += `<tr style="background:rgba(124,107,255,.07);border-top:2px solid rgba(124,107,255,.2);cursor:pointer;"
-                  onclick="toggleLicGoiRows(${goiIdx})" title="Click để thu gọn / mở rộng">
-        <td style="padding:5px 8px;font-weight:700;color:var(--accent2);">
-          <span data-goi-chevron="${goiIdx}" style="font-size:10px;margin-right:4px;">${chev}</span>📦 ${esc(goi)}
-          <span style="font-size:10px;color:var(--muted);font-weight:400;margin-left:4px;">(${nCo} cty)</span>
-        </td>
-        <td style="padding:5px 8px;text-align:right;font-weight:700;color:var(--accent2);white-space:nowrap;font-variant-numeric:tabular-nums;">${goiTotStr}</td>
-      </tr>`;
-      coKeys.forEach(co=>{
-        const totStr = Object.entries(map[goi][co]).map(([c,v])=>fmt(v,c)).join(' + ');
-        rows += `<tr data-goi-idx="${goiIdx}" style="border-bottom:1px solid var(--border);${isCol?'display:none;':''}">
-          <td style="padding:4px 8px 4px 22px;font-size:12px;color:var(--muted);">
-            ↳ <span style="color:var(--text);">${esc(co)}</span>
-          </td>
-          <td style="padding:4px 8px;text-align:right;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums;">${totStr}</td>
-        </tr>`;
-      });
-    }
-  });
-
-  tbody.innerHTML = rows;
-
-  // Grand total footer
-  const grandStr = Object.entries(grandTotal).map(([c,v])=>fmt(v,c)).join(' + ');
-  tfoot.innerHTML = `<tr style="border-top:2px solid var(--border);">
-    <td style="padding:6px 8px;font-weight:700;">Tổng cộng</td>
-    <td style="padding:6px 8px;text-align:right;font-weight:700;color:var(--green);white-space:nowrap;font-variant-numeric:tabular-nums;">${grandStr}</td>
-  </tr>`;
-
-  // Restore summary collapse state
-  const body = document.getElementById('lic-summary-body');
-  const btn  = document.getElementById('lic-summary-toggle');
-  if(body) body.style.display = _licSummaryCollapsed ? 'none' : '';
-  if(btn)  btn.textContent   = _licSummaryCollapsed ? '▸ Mở rộng' : '▾ Thu gọn';
-
-  wrap.style.display = 'block';
 }
 
 // ══════════════ DNTT CHARTS ══════════════
@@ -15106,121 +14747,210 @@ function renderDNTTCharts(){
   });
 }
 
+// ─── Màn hình Contracts ───────────────────────────────────────────
+let _licTab    = 'all';    // tab trạng thái đang chọn
+let _licThang  = null;     // cột đang chọn trên dải 12 tháng: 0 = quá hạn, 1 = tháng này… 12
+let _licCheDo  = 'ds';     // 'ds' = danh sách | 'goi' = giá trị theo gói
+let _licDangMo = null;     // id contract đang mở ở ngăn chi tiết
+
+const LIC_ICON = { Software:'ph-disc', Domain:'ph-globe', Hosting:'ph-hard-drives', Cloud:'ph-cloud', Internet:'ph-wifi-high', Other:'ph-file-text' };
+const LIC_TABS = [
+  ['all',  'Tất cả',          () => true],
+  ['todo', 'Cần xử lý',       l => ['exp','warn'].includes(licStatusKey(licDiff(l.ngayHetHan)))],
+  ['ok',   'Còn hạn',         l => licStatusKey(licDiff(l.ngayHetHan))==='ok'],
+  ['nohd', 'Không thời hạn',  l => licDiff(l.ngayHetHan)===null],
+];
+const LIC_NHOM = [
+  ['Đã quá hạn',            d => d!==null && d<0],
+  ['Hết hạn trong 30 ngày', d => d!==null && d>=0 && d<=30],
+  ['31 đến 90 ngày',        d => d!==null && d>30 && d<=90],
+  ['Sau 90 ngày',           d => d!==null && d>90],
+  ['Không thời hạn',        d => d===null],
+];
+
+function _licIcon(l){ return `<span class="hd-icon" title="${esc(l.type||'Software')}"><i class="ph ${LIC_ICON[l.type||'Software']||LIC_ICON.Other}"></i></span>`; }
+function _licNgay(s){ return s ? s.slice(0,10).split('-').reverse().join('/') : ''; }
+function _licHanText(d){
+  if(d===null) return 'Không thời hạn';
+  if(d<0)      return `Quá hạn ${-d} ngày`;
+  return d===0 ? 'Hết hạn hôm nay' : `Còn ${d} ngày`;
+}
+function _licSoLuong(l){ return l.tongSeat==null ? '' : `${l.tongSeat.toLocaleString('vi-VN')} ${l.donVi||''}`.trim(); }
+// Cộng giá trị, tách riêng từng loại tiền
+function _licTong(list){
+  const m = {};
+  list.forEach(l=>{
+    const v = parseFloat(l.giaTri);
+    if(!isNaN(v)) m[l.tienTe||'VND'] = (m[l.tienTe||'VND']||0) + v;
+  });
+  return Object.entries(m).map(([c,v])=>fmtMoney(v,c)).join(' + ');
+}
+// Cột trên dải 12 tháng; null = không thời hạn hoặc xa hơn 12 tháng
+function _licCot(l){
+  const d = licDiff(l.ngayHetHan);
+  if(d===null || isNaN(d)) return null;
+  if(d<0) return 0;
+  const [y,m] = l.ngayHetHan.slice(0,10).split('-').map(Number);
+  const now = new Date();
+  const cot = Math.max(1, (y-now.getFullYear())*12 + m - now.getMonth());
+  return cot>12 ? null : cot;
+}
+
+// Lọc theo ô tìm + các dropdown (chưa tính tab và tháng)
+function _licLocCoBan(){
+  const v = id => document.getElementById(id)?.value||'';
+  const q = v('lic-search').trim().toLowerCase(), loai = v('lic-filter-type'), goi = v('lic-filter-goi'), cty = v('lic-filter-company');
+  return licenses.filter(l =>
+    (!q    || [l.ten,l.key,l.ncc,l.ghichu,l.congTy,l.goi,l.dns,l.mucDich].join(' ').toLowerCase().includes(q)) &&
+    (!loai || (l.type||'Software')===loai) &&
+    (!goi  || (l.goi||'')===goi) &&
+    (!cty  || (l.congTy||'')===cty));
+}
+// Danh sách đúng như đang hiện trên màn hình — Export Excel dùng chung hàm này
+function licDanhSachDangLoc(){
+  const tab = LIC_TABS.find(t=>t[0]===_licTab)[2];
+  const han = l => licDiff(l.ngayHetHan) ?? Infinity;
+  return _licLocCoBan().filter(l => tab(l) && (_licThang===null || _licCot(l)===_licThang))
+    .sort((a,b)=> han(a)===han(b) ? 0 : han(a)-han(b));
+}
+
+function licChonTab(t){ _licTab = t; _licThang = null; renderLicenses(); }
+function licChonThang(i){ _licThang = _licThang===i ? null : i; _licTab = 'all'; renderLicenses(); }
+function licDoiCheDoXem(){ _licCheDo = _licCheDo==='ds' ? 'goi' : 'ds'; renderLicenses(); }
+function licXemGoi(goi){
+  document.getElementById('lic-filter-goi').value = goi;
+  _licCheDo = 'ds';
+  renderLicenses();
+}
+function licXoaLoc(){
+  ['lic-search','lic-filter-type','lic-filter-goi','lic-filter-company'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  _licTab = 'all'; _licThang = null;
+  renderLicenses();
+}
+function licMoChiTiet(id){
+  _licDangMo = id;
+  document.querySelectorAll('#lic-ds .hd-dong').forEach(r=>r.classList.toggle('mo', r.dataset.id===id));
+  _licVeChiTiet();
+}
+// Bắt ở pha capture để nhấn Esc đóng modal thì không đóng luôn ngăn này
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape' && _licDangMo && !document.querySelector('.modal-backdrop.open')) licMoChiTiet(null);
+}, true);
+
+function _licVeChiTiet(){
+  const el = document.getElementById('lic-chitiet');
+  if(!el) return;
+  const l = _licDangMo && licenses.find(x=>x.id===_licDangMo);
+  el.hidden = !l;
+  if(!l){ _licDangMo = null; el.innerHTML = ''; return; }
+  const d  = licDiff(l.ngayHetHan);
+  const id = esc(l.id);
+  const dongs = [
+    ['Giá trị', fmtMoney(l.giaTri, l.tienTe)], ['Số lượng', _licSoLuong(l)||'—'],
+    ['Loại', l.type||'Software'], ['Gói', l.goi||'—'], ['Số hợp đồng', l.key||'—'],
+    ['Nhà cung cấp', l.ncc||'—'], ['Ngày mua', _licNgay(l.ngayMua)||'—'],
+  ];
+  if(l.dns)       dongs.push(['DNS', l.dns]);
+  if(l.autoRenew) dongs.push(['Tự gia hạn', l.autoRenew==='yes'?'Có':'Không']);
+  if(l.mucDich)   dongs.push(['Mục đích', l.mucDich]);
+  dongs.push(['Ghi chú', l.ghichu||'—'], ['SharePoint', l.spId?'Đã đồng bộ':'Chưa đồng bộ']);
+  el.innerHTML = `
+    <div class="hd-ct-dau">${_licIcon(l)}
+      <div><h3>${esc(l.ten||'—')}</h3><span class="hd-phu">${esc(l.congTy||'—')}</span></div>
+      <button class="btn icon-only" onclick="licMoChiTiet(null)" aria-label="Đóng"><i class="ph ph-x"></i></button>
+    </div>
+    <div class="hd-ct-han hd-${licStatusKey(d)}"><b>${_licHanText(d)}</b>${d===null?'':'Hết hạn '+_licNgay(l.ngayHetHan)}</div>
+    <dl>${dongs.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+    <div class="hd-ct-nut">
+      <button class="btn ${can('edit')?'primary':''}" data-id="${id}" onclick="quickRenewLicense(this.dataset.id)"><i class="ph ph-arrow-clockwise"></i> ${can('edit')?'Gia hạn':'Lịch sử gia hạn'}</button>
+      ${can('edit')?`<button class="btn" data-id="${id}" onclick="openLicenseEdit(this.dataset.id)"><i class="ph ph-pencil-simple"></i> Sửa</button>`:''}
+      <button class="btn" data-id="${id}" onclick="openLicenseAttachments(this.dataset.id)"><i class="ph ph-paperclip"></i> Đính kèm</button>
+      ${can('delete')?`<button class="btn danger" data-id="${id}" onclick="confirmDeleteLicense(this.dataset.id)"><i class="ph ph-trash"></i> Xóa</button>`:''}
+    </div>`;
+}
+
+function _licVeThang(list){
+  const now = new Date();
+  document.getElementById('lic-thang').innerHTML = Array.from({length:13}, (_,i)=>{
+    const ds  = list.filter(l=>_licCot(l)===i).sort((a,b)=>licDiff(a.ngayHetHan)-licDiff(b.ngayHetHan));
+    const m   = new Date(now.getFullYear(), now.getMonth()+i-1, 1);
+    const ten = i===0 ? 'Quá hạn' : `Tháng ${m.getMonth()+1}` + (i===1||m.getMonth()===0 ? '/'+String(m.getFullYear()).slice(2) : '');
+    const max = ds.length>4 ? 3 : 4;   // tối đa 4 ô, dư thì gộp vào ô "+n nữa"
+    return `<button aria-pressed="${_licThang===i}" aria-label="${ten}: ${ds.length} contract" onclick="licChonThang(${i})">
+      ${ds.slice(0,max).map(l=>`<span class="hd-${licStatusKey(licDiff(l.ngayHetHan))}" title="${esc([l.ten,l.congTy,_licNgay(l.ngayHetHan)].filter(Boolean).join(' · '))}">${esc(l.ten||'—')}</span>`).join('')}
+      ${ds.length>max?`<span>+${ds.length-max} nữa</span>`:''}<b>${ten}</b></button>`;
+  }).join('');
+}
+
+function _licDongHtml(l){
+  const d = licDiff(l.ngayHetHan), st = licStatusKey(d), id = esc(l.id), sl = _licSoLuong(l);
+  const phu = [l.ncc, l.key, l.autoRenew==='yes'?'Tự gia hạn':''].filter(Boolean).join(' · ');
+  return `<div class="hd-dong${l.id===_licDangMo?' mo':''}" data-id="${id}" onclick="licMoChiTiet(this.dataset.id)">
+    ${_licIcon(l)}
+    <div><button class="hd-ten">${esc(l.ten||'—')}</button><span class="hd-phu">${esc(phu)}</span></div>
+    <span class="hd-cty">${esc(l.congTy||'—')}</span>
+    <div class="hd-han ${st}"><b>${_licHanText(d)}</b><span class="hd-phu">${_licNgay(l.ngayHetHan)}</span></div>
+    <div class="hd-so">${esc(fmtMoney(l.giaTri,l.tienTe))}<span class="hd-phu">${esc(sl)}</span></div>
+    <div class="hd-nut">${can('edit')&&(st==='exp'||st==='warn')?`<button class="btn" data-id="${id}" onclick="event.stopPropagation();quickRenewLicense(this.dataset.id)">Gia hạn</button>`:''}</div>
+  </div>`;
+}
+
+function _licVeTheoGoi(list){
+  const nhom = {};
+  list.forEach(l=>{ (nhom[l.goi||''] ??= []).push(l); });
+  const vnd = ds => ds.reduce((s,l)=> s + ((l.tienTe||'VND')==='VND' ? (parseFloat(l.giaTri)||0) : 0), 0);
+  const cac = Object.entries(nhom).sort((a,b)=> vnd(b[1])-vnd(a[1]) || a[0].localeCompare(b[0],'vi'));
+  const max = Math.max(1, vnd(cac[0][1]));
+  return `<div class="hd-nhom"><h3>Giá trị theo gói</h3><span>Thanh chỉ tính phần VND</span><span class="hd-tong">Tổng cộng ${_licTong(list)||'—'}</span></div>` +
+    cac.map(([goi,ds])=>{
+      const ctys = [...new Set(ds.map(l=>l.congTy||'—'))].sort((a,b)=>a.localeCompare(b,'vi'));
+      const g = esc(goi);
+      return `<div class="hd-goi">
+        <div>${goi?`<button class="hd-ten" data-goi="${g}" onclick="licXemGoi(this.dataset.goi)" title="Xem các contract của gói này">${g}</button>`:'<b class="hd-ten" style="cursor:default;">Không có gói</b>'}
+          <span class="hd-phu">${ds.length} contract</span>
+          ${ctys.map(c=>`<span class="hd-phu">${esc(c)}${ctys.length>1?': '+(_licTong(ds.filter(l=>(l.congTy||'—')===c))||'—'):''}</span>`).join('')}</div>
+        <div><i class="hd-thanh" style="width:${(vnd(ds)/max*100).toFixed(1)}%"></i></div>
+        <div class="hd-so">${_licTong(ds)||'—'}</div>
+        <div class="hd-nut"><button class="btn" data-goi="${g}" onclick="openGoiAttachments(this.dataset.goi)" title="Hợp đồng khung của gói"><i class="ph ph-paperclip"></i> HĐ khung</button></div>
+      </div>`;
+    }).join('');
+}
+
 function renderLicenses(){
-  const q     = (document.getElementById('lic-search')?.value||'').toLowerCase();
-  const fst   = document.getElementById('lic-filter-status')?.value||'';
-  const fcmp  = document.getElementById('lic-filter-company')?.value||'';
-  const fgoi  = document.getElementById('lic-filter-goi')?.value||'';
-  const ftype = document.getElementById('lic-filter-type')?.value||'';
-
-  let list = licenses.slice();
-  if(q)     list = list.filter(l=>(l.ten+l.key+l.ncc+l.ghichu+(l.congTy||'')+(l.goi||'')+(l.dns||'')+(l.mucDich||'')).toLowerCase().includes(q));
-  if(fst)   list = list.filter(l=> licStatusKey(licDiff(l.ngayHetHan))===fst);
-  if(fcmp)  list = list.filter(l=> (l.congTy||'')===fcmp);
-  if(fgoi)  list = list.filter(l=> (l.goi||'')===fgoi);
-  if(ftype) list = list.filter(l=> (l.type||'Software')===ftype);
-
-  // KPI (luôn dựa trên toàn bộ licenses, không theo filter)
-  document.getElementById('lic-kpi-total').textContent = licenses.length;
-  document.getElementById('lic-kpi-ok').textContent    = licenses.filter(l=>licStatusKey(licDiff(l.ngayHetHan))==='ok').length;
-  document.getElementById('lic-kpi-warn').textContent  = licenses.filter(l=>licStatusKey(licDiff(l.ngayHetHan))==='warn').length;
-  document.getElementById('lic-kpi-exp').textContent   = licenses.filter(l=>licStatusKey(licDiff(l.ngayHetHan))==='exp').length;
-  renderLicSummary(list);
-  // Cập nhật badge hết hạn trên tab sidebar
+  // Badge sidebar và cảnh báo dashboard luôn tính trên toàn bộ dữ liệu
   updateExpiryBadge();
   renderDashExpiry();
 
+  const box = document.getElementById('lic-ds');
+  if(!box) return;
+  const coBan = _licLocCoBan();
+  const list  = licDanhSachDangLoc();
+
+  _licVeThang(coBan);
+  document.getElementById('lic-tabs').innerHTML = LIC_TABS.map(([k,ten,loc])=>
+    `<button aria-pressed="${_licTab===k}" onclick="licChonTab('${k}')">${ten} ${coBan.filter(loc).length}</button>`).join('');
   document.getElementById('lic-count').textContent = `${list.length} / ${licenses.length}`;
+  document.getElementById('lic-view-btn').innerHTML = _licCheDo==='ds'
+    ? '<i class="ph ph-chart-bar-horizontal"></i> Giá trị theo gói'
+    : '<i class="ph ph-list"></i> Về danh sách';
 
-  const tbody = document.getElementById('lic-tbody');
-  if(!tbody) return;
   if(!list.length){
-    const _hasLic = licenses.length > 0;
-    tbody.innerHTML = `<tr><td colspan="14">
-      <div class="empty-state" style="padding:40px 20px;">
-        <div class="es-icon"><i class="ph ${_hasLic?'ph-funnel':'ph-key'}"></i></div>
-        <p>${_hasLic?'Không tìm thấy license phù hợp':'Chưa có license nào'}</p>
-        <small>${_hasLic?'Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm':'Thêm license để theo dõi bản quyền phần mềm'}</small>
-        ${!_hasLic?`<div style="margin-top:14px;"><button class="btn primary btn-icon-ph" onclick="openLicenseAdd()"><i class="ph ph-plus"></i> Thêm license</button></div>`:''}
-      </div>
-    </td></tr>`;
-    return;
-  }
-
-  if(_licGroupByGoi){
-    // ── Chế độ nhóm theo gói ──────────────────────────────────────
-    // Gom nhóm: { 'Microsoft 365': [...], '': [...] }
-    const groups = {};
-    list.forEach(l=>{
-      const g = l.goi||'';
-      if(!groups[g]) groups[g] = [];
-      groups[g].push(l);
-    });
-    // Sắp xếp: có tên gói trước, không tên gói sau
-    const sortedKeys = Object.keys(groups).sort((a,b)=>{
-      if(!a && b) return 1; if(a && !b) return -1;
-      return a.localeCompare(b,'vi');
-    });
-
-    let html = '';
-    let globalIdx = 0;
-    for(const goiName of sortedKeys){
-      const grpList = groups[goiName];
-      const totalSeat = grpList.reduce((s,l)=>s+(+l.tongSeat||0),0);
-      const hasWarn   = grpList.some(l=>licStatusKey(licDiff(l.ngayHetHan))==='warn'||licStatusKey(licDiff(l.ngayHetHan))==='exp');
-      const label     = goiName || '— Không có gói';
-      const seatInfo  = totalSeat ? ` · ${totalSeat} license` : '';
-      const warnIcon  = hasWarn ? ' ⚠️' : '';
-      // Giá trị: breakdown theo công ty, tổng theo tiền tệ
-      const coMap = {};   // { 'TTG': { VND: 150M }, 'MAB': { VND: 50M } }
-      const totalMap = {}; // { VND: 200M }
-      grpList.forEach(l=>{
-        if(l.giaTri == null || l.giaTri === '') return;
-        const val = parseFloat(l.giaTri||0);
-        const cur = l.tienTe || 'VND';
-        const co  = l.congTy || '—';
-        if(!coMap[co]) coMap[co] = {};
-        coMap[co][cur] = (coMap[co][cur]||0) + val;
-        totalMap[cur]  = (totalMap[cur]||0) + val;
-      });
-      const fmt = (val, cur) => val.toLocaleString(cur==='VND'?'vi-VN':'en-US') + ' ' + cur;
-      // Nếu có > 1 công ty → hiện breakdown, ngược lại chỉ hiện tổng
-      const coEntries = Object.entries(coMap);
-      let moneyInfo = '';
-      if(coEntries.length > 1){
-        const breakdown = coEntries.map(([co, curMap]) =>
-          `${esc(co)}: ${Object.entries(curMap).map(([c,v])=>fmt(v,c)).join('+')}`
-        ).join(' · ');
-        const totStr = Object.entries(totalMap).map(([c,v])=>fmt(v,c)).join(' + ');
-        moneyInfo = ` · 💰 ${breakdown} · <strong>Tổng: ${totStr}</strong>`;
-      } else if(coEntries.length === 1){
-        const totStr = Object.entries(totalMap).map(([c,v])=>fmt(v,c)).join(' + ');
-        moneyInfo = ` · 💰 ${totStr}`;
-      }
-
-      // Group header row — nút đính kèm HĐ khung (master agreement)
-      const goiKey = goiName.replace(/'/g,"\\'");
-      html += `<tr style="background:rgba(124,107,255,.10);border-top:2px solid rgba(124,107,255,.25);">
-        <td colspan="13" style="padding:7px 12px;font-size:12px;font-weight:700;color:var(--accent2);">
-          <i class="ph ph-package"></i> ${esc(label)}
-          <span style="font-weight:400;color:var(--muted);margin-left:8px;">${grpList.length} hợp đồng${seatInfo}${moneyInfo}${warnIcon}</span>
-        </td>
-        <td style="padding:4px 8px;text-align:right;white-space:nowrap;">
-          <button class="btn btn-icon-ph" style="padding:3px 8px;font-size:11px;color:var(--accent2);"
-                  title="HĐ khung / Master Agreement của gói ${esc(label)}"
-                  onclick="openGoiAttachments('${goiKey}')">
-            <i class="ph ph-paperclip"></i> HĐ khung
-          </button>
-        </td>
-      </tr>`;
-      // Rows trong nhóm — mỗi dòng có nút đính kèm riêng (phụ lục / addendum)
-      grpList.forEach(l=>{ html += _licRow(l, ++globalIdx, true, false); });
-    }
-    tbody.innerHTML = html;
+    const co = licenses.length>0;
+    box.innerHTML = `<div class="empty-state">
+      <div class="es-icon"><i class="ph ${co?'ph-funnel':'ph-files'}"></i></div>
+      <p>${co?'Không có contract nào khớp bộ lọc':'Chưa có contract nào'}</p>
+      <div style="margin-top:14px;">${co?'<button class="btn" onclick="licXoaLoc()">Xóa bộ lọc</button>'
+        :can('add')?'<button class="btn primary" onclick="openLicenseAdd()"><i class="ph ph-plus"></i> Thêm Contract</button>':''}</div>
+    </div>`;
+  } else if(_licCheDo==='goi'){
+    box.innerHTML = _licVeTheoGoi(list);
   } else {
-    // ── Chế độ flat list — nút attach hiện ở từng dòng ──────────
-    tbody.innerHTML = list.map((l,i)=>_licRow(l, i+1, false, false)).join('');
+    box.innerHTML = LIC_NHOM.map(([ten,thuoc])=>{
+      const ds = list.filter(l=>thuoc(licDiff(l.ngayHetHan)));
+      return ds.length ? `<div class="hd-nhom"><h3>${ten}</h3><span>${ds.length}</span><span class="hd-tong">${_licTong(ds)}</span></div>` + ds.map(_licDongHtml).join('') : '';
+    }).join('');
   }
+  _licVeChiTiet();
 }
 
 // ─── Modal helpers ────────────────────────────────────────────────
@@ -15621,16 +15351,8 @@ async function exportLicenseExcel(){
   if(!licenses.length){ toast('⚠️ Không có dữ liệu để export','warn'); return; }
   await _ensureXLSX();
 
-  // Lấy danh sách đang filter (giống renderLicenses)
-  const q    = (document.getElementById('lic-search')?.value||'').toLowerCase();
-  const fst  = document.getElementById('lic-filter-status')?.value||'';
-  const fcmp = document.getElementById('lic-filter-company')?.value||'';
-  const fgoi = document.getElementById('lic-filter-goi')?.value||'';
-  let list = licenses.slice();
-  if(q)    list = list.filter(l=>(l.ten+l.key+l.ncc+l.ghichu+(l.congTy||'')+(l.goi||'')).toLowerCase().includes(q));
-  if(fst)  list = list.filter(l=> licStatusKey(licDiff(l.ngayHetHan))===fst);
-  if(fcmp) list = list.filter(l=> (l.congTy||'')===fcmp);
-  if(fgoi) list = list.filter(l=> (l.goi||'')===fgoi);
+  // Xuất đúng danh sách đang hiện trên màn hình
+  const list = licDanhSachDangLoc();
 
   const statusLabel = { ok:'Còn hạn', warn:'Sắp hết hạn', exp:'Đã hết hạn', nohd:'Không có hạn' };
 
@@ -20192,22 +19914,14 @@ function gsGoLicense(id){
   if(inp){ inp.value=''; inp.blur(); }
   document.getElementById('global-search-results').classList.remove('visible');
 
-  // Reset filter license
-  const licSearch = document.getElementById('lic-search');
-  const licStatus = document.getElementById('lic-filter-status');
-  const licType   = document.getElementById('lic-filter-type');
-  const licGoi    = document.getElementById('lic-filter-goi');
-  const licCo     = document.getElementById('lic-filter-company');
-  if(licSearch) licSearch.value = '';
-  if(licStatus) licStatus.value = '';
-  if(licType)   licType.value   = '';
-  if(licGoi)    licGoi.value    = '';
-  if(licCo)     licCo.value     = '';
+  // Reset bộ lọc, về dạng danh sách
+  _licCheDo = 'ds';
+  licXoaLoc();
 
   switchTab('license'); // renderLicenses() được gọi bên trong switchTab
 
   setTimeout(()=>{
-    const row = document.querySelector(`#lic-tbody tr[data-id="${id}"]`);
+    const row = document.querySelector(`#lic-ds .hd-dong[data-id="${CSS.escape(id)}"]`);
     if(row){
       row.scrollIntoView({ behavior:'smooth', block:'center' });
       row.classList.add('row-flash');
@@ -20399,181 +20113,6 @@ async function confirmClearAuditLog(){
   renderAuditLog();
   toast('🗑️ Đã xóa toàn bộ nhật ký','warn');
 }
-
-// ══════════════════════════════════════════════════════════════════
-//  LICENSE CALENDAR VIEW
-// ══════════════════════════════════════════════════════════════════
-let _lcYear  = new Date().getFullYear();
-let _lcMonth = new Date().getMonth(); // 0-based
-let _lcCalOpen = false;
-
-function toggleLicCalendar(){
-  _lcCalOpen = !_lcCalOpen;
-  const wrap  = document.getElementById('lic-calendar-wrap');
-  const table = document.getElementById('lic-table-card');
-  const btn   = document.getElementById('lic-cal-btn');
-
-  if(_lcCalOpen){
-    wrap.classList.add('open');
-    if(table) table.style.display = 'none';
-    if(btn) btn.classList.add('active');
-    // Reset to current month each time we open
-    _lcYear  = new Date().getFullYear();
-    _lcMonth = new Date().getMonth();
-    renderLicCalendar();
-  } else {
-    wrap.classList.remove('open');
-    if(table) table.style.display = '';
-    if(btn) btn.classList.remove('active');
-    closeLcPopover();
-  }
-}
-
-function lcNav(dir){
-  _lcMonth += dir;
-  if(_lcMonth < 0){ _lcMonth = 11; _lcYear--; }
-  if(_lcMonth > 11){ _lcMonth = 0;  _lcYear++; }
-  renderLicCalendar();
-  closeLcPopover();
-}
-
-function lcNavToday(){
-  _lcYear  = new Date().getFullYear();
-  _lcMonth = new Date().getMonth();
-  renderLicCalendar();
-  closeLcPopover();
-}
-
-function _lcStatus(diff){
-  // Returns 'exp', 'crit' (≤30), 'warn' (>30), 'ok' (no date)
-  if(diff === null) return 'ok';
-  if(diff < 0)   return 'exp';
-  if(diff <= 30) return 'crit';
-  return 'warn';
-}
-
-function renderLicCalendar(){
-  const title = document.getElementById('lc-month-title');
-  const grid  = document.getElementById('lc-grid-cells');
-  if(!title || !grid) return;
-
-  const VIMONTHS = ['Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Tháng 6',
-                    'Tháng 7','Tháng 8','Tháng 9','Tháng 10','Tháng 11','Tháng 12'];
-  title.textContent = `${VIMONTHS[_lcMonth]} / ${_lcYear}`;
-
-  // Build a map: "YYYY-MM-DD" → [license, ...]
-  const dateMap = {};
-  licenses.forEach(l => {
-    if(!l.ngayHetHan) return;
-    const key = l.ngayHetHan.slice(0,10); // "YYYY-MM-DD"
-    if(!dateMap[key]) dateMap[key] = [];
-    dateMap[key].push(l);
-  });
-
-  // Calendar math
-  const today      = new Date(); today.setHours(0,0,0,0);
-  const firstDay   = new Date(_lcYear, _lcMonth, 1);
-  const lastDay    = new Date(_lcYear, _lcMonth + 1, 0);
-  const startDow   = firstDay.getDay(); // 0=Sun
-  const totalCells = Math.ceil((startDow + lastDay.getDate()) / 7) * 7;
-
-  let html = '';
-  for(let i = 0; i < totalCells; i++){
-    const dayOffset = i - startDow;
-    const date      = new Date(_lcYear, _lcMonth, 1 + dayOffset);
-    const inMonth   = date.getMonth() === _lcMonth;
-    const isToday   = date.getTime() === today.getTime();
-    const dateStr   = date.toISOString().slice(0,10);
-    const items     = dateMap[dateStr] || [];
-
-    const cls = [
-      'lc-cell',
-      !inMonth ? 'other-month' : '',
-      isToday  ? 'today' : '',
-    ].join(' ').trim();
-
-    // Build dots (max 3 shown + "+N more")
-    let dots = '';
-    const shown = items.slice(0,3);
-    shown.forEach(l => {
-      const diff = licDiff(l.ngayHetHan);
-      const st   = _lcStatus(diff);
-      const name = (l.ten||'').length > 18 ? (l.ten||'').slice(0,16)+'…' : (l.ten||'—');
-      dots += `<div class="lc-dot ${st}" title="${(l.ten||'').replace(/"/g,'&quot;')}">${name}</div>`;
-    });
-    if(items.length > 3){
-      dots += `<div class="lc-dot more">+${items.length - 3} khác</div>`;
-    }
-
-    const onclk = items.length
-      ? `onclick="lcShowPopover(this,'${dateStr}')" `
-      : '';
-
-    html += `<div class="${cls}" ${onclk}data-date="${dateStr}">
-               <div class="lc-day">${date.getDate()}</div>
-               ${dots}
-             </div>`;
-  }
-  grid.innerHTML = html;
-}
-
-function lcShowPopover(el, dateStr){
-  const pop   = document.getElementById('lc-popover');
-  const label = document.getElementById('lcp-date-label');
-  const body  = document.getElementById('lcp-items');
-  if(!pop) return;
-
-  const items = licenses.filter(l => l.ngayHetHan && l.ngayHetHan.slice(0,10) === dateStr);
-  if(!items.length){ closeLcPopover(); return; }
-
-  // Format date label
-  const d = new Date(dateStr + 'T00:00:00');
-  label.textContent = d.toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
-
-  body.innerHTML = items.map(l => {
-    const diff = licDiff(l.ngayHetHan);
-    const st   = _lcStatus(diff);
-    const badgeText = diff === null ? '' : diff < 0 ? `Đã hết hạn ${Math.abs(diff)} ngày` : diff === 0 ? 'Hết hạn hôm nay!' : `Còn ${diff} ngày`;
-    return `<div class="lcp-item">
-      <div class="lcp-name">${(l.ten||'—').replace(/</g,'&lt;')}</div>
-      <div class="lcp-meta">${l.type||''} · ${l.congTy||''} ${l.ncc ? '· '+l.ncc : ''}</div>
-      ${badgeText ? `<span class="lcp-badge ${st}">${badgeText}</span>` : ''}
-    </div>`;
-  }).join('');
-
-  // Position popover near the cell
-  pop.classList.add('open');
-  const rect = el.getBoundingClientRect();
-  const pw   = pop.offsetWidth  || 280;
-  const ph   = pop.offsetHeight || 200;
-  const vw   = window.innerWidth;
-  const vh   = window.innerHeight;
-
-  let top  = rect.top;
-  let left = rect.right + 8;
-  if(left + pw > vw - 8) left = rect.left - pw - 8;
-  if(left < 8) left = 8;
-  if(top + ph > vh - 12) top = vh - ph - 12;
-  if(top < 8) top = 8;
-
-  pop.style.top  = top  + 'px';
-  pop.style.left = left + 'px';
-}
-
-function closeLcPopover(){
-  const pop = document.getElementById('lc-popover');
-  if(pop) pop.classList.remove('open');
-}
-
-// Close popover on outside click
-document.addEventListener('click', e=>{
-  const pop = document.getElementById('lc-popover');
-  if(pop && pop.classList.contains('open')){
-    if(!pop.contains(e.target) && !e.target.closest('.lc-cell')){
-      closeLcPopover();
-    }
-  }
-});
 
 // ══════════════════════════════════════════════════════════════════
 //  QR CODE TÀI SẢN
