@@ -2982,6 +2982,21 @@ td small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted);}
 #modal-dntt-form .modal-body>div[style*="surface2"]{background:none !important;border-radius:0 !important;padding:0 0 6px !important;}
 #confirm-icon{background:#f0eee2 !important;color:#4a5142;}
 
+/* Màn xin quyền */
+#xin-quyen{position:fixed;inset:0;z-index:9990;background:#f6f4ea;align-items:center;justify-content:center;padding:32px 20px;overflow:auto;}
+.xq-khung{width:100%;max-width:640px;margin:auto;color:#1d2619;}
+.xq-khung h1{font-family:var(--serif);font-weight:400;font-size:42px;line-height:1.15;margin:0 0 12px;}
+.xq-khung p{font-size:16px;line-height:1.55;margin:0 0 24px;overflow-wrap:anywhere;}
+#xq-loi-nhan{display:block;width:100%;min-height:96px;box-sizing:border-box;padding:12px 14px;margin-bottom:16px;border:1px solid #8f8d76;border-radius:12px;background:#fff;color:#1d2619;font:inherit;font-size:16px;resize:vertical;}
+#xq-loi-nhan:focus{outline:2px solid #4b6442;outline-offset:1px;}
+.xq-khung .btn{min-height:44px;padding:10px 26px;font-size:15px;margin:0 8px 8px 0;}
+#xq-loi{color:#a32a1c;font-size:14px;line-height:1.5;margin-top:8px;}
+.xq-ok{background:#eaf4dc;border-radius:12px;padding:16px 18px;font-size:16px;line-height:1.55;margin-bottom:18px;}
+.xq-doi{display:block;margin-top:24px;padding:6px 0;border:0;background:none;color:#4b6442;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;}
+.rf-bao{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;cursor:pointer;}
+.rf-thong-bao{margin-top:14px;padding:12px 14px;border-radius:10px;background:#fdf0dc;color:#5c3a08;font-size:13.5px;line-height:1.55;overflow-wrap:anywhere;}
+.rf-thong-bao a{color:#2b3a26;font-weight:600;text-decoration:underline;}
+@media(max-width:600px){.xq-khung h1{font-size:32px;}}
 /* Màn Hôm nay */
 .hn-dau{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start;justify-content:space-between;margin-bottom:6px;}
 .hn-dau h2{font-family:var(--serif);font-size:38px;line-height:1.2;font-weight:400;}
@@ -3055,6 +3070,24 @@ td small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted);}
 
 <!-- Shared background -->
 <div id="splash-bg"></div>
+<!-- Đăng nhập được nhưng chưa có quyền vào site SharePoint -->
+<div id="xin-quyen" style="display:none">
+  <div class="xq-khung">
+    <h1>Bạn chưa có quyền truy cập</h1>
+    <p>Tài khoản <b id="xq-tai-khoan"></b> chưa được vào QLTS.</p>
+    <div id="xq-form">
+      <textarea id="xq-loi-nhan" maxlength="1000" aria-label="Lời nhắn cho quản trị viên" placeholder="Viết lời nhắn cho quản trị viên"></textarea>
+      <button class="btn primary" id="xq-gui" onclick="guiXinQuyen()">Xin quyền</button>
+      <div id="xq-loi" role="alert"></div>
+    </div>
+    <div id="xq-xong" style="display:none">
+      <div class="xq-ok" role="status">Đã gửi yêu cầu lúc <b id="xq-luc"></b>. Bạn sẽ nhận được email khi được duyệt.</div>
+      <button class="btn primary" id="xq-thu" onclick="xqKiemTraLai()">Kiểm tra lại</button>
+      <button class="btn" onclick="_xqDaGui('')">Gửi lại yêu cầu</button>
+    </div>
+    <button class="xq-doi" onclick="xqDoiTaiKhoan()">Dùng tài khoản khác</button>
+  </div>
+</div>
 
 <!-- ══════════════ LOGIN / SPLASH SCREEN ══════════════ -->
 <div id="login-screen">
@@ -6111,6 +6144,18 @@ const JUNK_SERIALS = new Set(['','none','default string','to be filled by o.e.m.
 // member       — xem, thêm, sửa, sync SP, export (KHÔNG xóa)
 // viewer       — chỉ xem + export (KHÔNG thêm/sửa/xóa/sync)
 // _default     — role mặc định cho email chưa có trong danh sách
+// Link duyệt trong email có dạng ?duyet=<email>. Cất vào sessionStorage rồi gỡ khỏi địa chỉ,
+// vì bước đăng nhập Microsoft chuyển trang sẽ làm mất nó.
+(function(){
+  try{
+    const q = new URLSearchParams(location.search), em = (q.get('duyet')||'').trim().toLowerCase();
+    if(!em) return;
+    if(/^[^\s@<>"']+@[^\s@<>"']+$/.test(em)) sessionStorage.setItem('qlts_duyet', em);
+    q.delete('duyet');
+    history.replaceState(null, '', location.pathname + (q.toString() ? '?'+q : '') + location.hash);
+  }catch(e){}
+})();
+
 const ROLE_CONFIG = {
   'khoa.na@ttgvn.com': 'global_admin', // Global Admin — fallback khi SP list chưa có
   '_default': 'viewer',           // ai không có trong list → viewer
@@ -6435,7 +6480,9 @@ async function msalSpReq(url, opts={}){
       }catch(x){}
     }catch(x){}
     console.error(`[SP] ❌ ${r.status} | url: ${url.substring(0,150)}\n[SP] detail: ${detail}`);
-    throw new Error(msg + (detail ? ' | ' + detail.substring(0,120) : ''));
+    const loi = new Error(msg + (detail ? ' | ' + detail.substring(0,120) : ''));
+    loi.status = r.status;
+    throw loi;
   }
   if(r.status===204) return null;
   // Đọc text trước — tránh crash khi SP trả về body rỗng (status 200/201 nhưng empty body)
@@ -6700,6 +6747,17 @@ async function msalSpLoad(){
 
   // ── HCQT shortcut ───────────────────────────────────────────────────────────
   // _isHCQTUser và _hcqtHasITAccess đã được set bởi Azure AD + app-level check
+  if(_isHCQTUser && !HCQT_BAT){
+    // Phần HC Quản trị đã tắt. Ai được duyệt (có tên trong Quan_Ly_Roles) thì dùng như người thường, còn lại phải xin quyền
+    await msalSpLoadRoles();
+    if(_spRoles[(_msalAccount.username||'').toLowerCase().trim()]){
+      _isHCQTUser = false;
+    } else {
+      hienXinQuyen();
+      _msalSpLoadLock = false;
+      return;
+    }
+  }
   if(_isHCQTUser){
     // HCQT-only: không load IT data, switch thẳng sang HCQT module
     _userRole = 'hcqt_member';
@@ -6724,6 +6782,7 @@ async function msalSpLoad(){
       if(String(probeErr.message).includes('403') || String(probeErr.message).toLowerCase().includes('unauthorized')){
         // Không có quyền IT SP → quay về HCQT mode
         console.warn('[QLTS] hcqt_it_viewer: IT SP 403 → fallback HCQT mode');
+        if(!HCQT_BAT){ hienXinQuyen(); _msalSpLoadLock = false; return; }
         _isHCQTUser      = true;
         _hcqtHasITAccess = false;
         toast(HCQT_BAT ? 'Chưa có quyền đọc site IT. Đang mở chế độ HCQT.' : 'Chưa có quyền đọc dữ liệu tài sản CNTT.', 'warn');
@@ -6741,7 +6800,14 @@ async function msalSpLoad(){
   const base = `${MSAL_CONFIG.spSite}/_api/web/lists/getbytitle('${MSAL_CONFIG.spList}')`;
   try{
     // Build field map — lấy TẤT CẢ fields kèm TypeAsString để detect Number/Calculated
-    const fdata = await msalSpReq(`${base}/fields?$select=Title,InternalName,TypeAsString,ReadOnlyField`);
+    let fdata;
+    try{
+      fdata = await msalSpReq(`${base}/fields?$select=Title,InternalName,TypeAsString,ReadOnlyField`);
+    }catch(e){
+      if(e.status === 403){ hienXinQuyen(); return; }   // chưa được vào site SharePoint (finally bên dưới tự mở khóa)
+      throw e;
+    }
+    anXinQuyen();
     SP_FIELDS = {}; SP_FIELD_TYPES = {}; _spFieldsNorm = null;
     for(const f of (fdata.value||[])){
       if(f.Title && f.InternalName){
@@ -6790,6 +6856,7 @@ async function msalSpLoad(){
     // Resolve role (ưu tiên SP, fallback ROLE_CONFIG)
     _userRole = resolveRole(_msalAccount.username);
     applyRoleUI();
+    _moDuyetTuLink();
     // Dual access: HCQT user xem IT → force viewer role nếu chưa có role cao hơn
     if(_hcqtHasITAccess){
       if(!['global_admin','admin','company_admin','member'].includes(_userRole)){
@@ -8713,46 +8780,143 @@ async function msalSpLoadRoles(){
 }
 
 async function msalSpSaveRole(email, role, ten, spId){
-  if(!_msalAccount) return;
+  if(!_msalAccount) throw new Error('Chưa đăng nhập M365');
   const base = `${MSAL_CONFIG.spSite}/_api/web/lists/getbytitle('Quan_Ly_Roles')/items`;
   const body = JSON.stringify({ Title: email, VaiTro: role, TenHienThi: ten||'' });
-  const hdrs = {
-    'Authorization': `Bearer ${_msalToken}`,
-    'Content-Type':  'application/json;odata=nometadata',
-    'Accept':        'application/json;odata=nometadata',
-  };
-  if(spId){
-    // Update
-    await fetch(`${base}(${spId})`, {
-      method:'PATCH',
-      headers:{ ...hdrs, 'IF-MATCH':'*', 'X-HTTP-Method':'MERGE' },
-      body
-    });
-  } else {
-    // Add
-    const resp = await fetch(base, { method:'POST', headers:hdrs, body });
-    const js   = await resp.json();
-    spId = js.id || js.Id;
-  }
-  // Cập nhật cache local
   const em = email.toLowerCase().trim();
+  spId = spId || _spRoles[em]?.spId || null;   // đã có tên thì sửa dòng cũ, không tạo dòng trùng
+  if(spId){
+    await msalSpReq(`${base}(${spId})`, { method:'POST', headers:{'X-HTTP-Method':'MERGE','IF-MATCH':'*'}, body });
+  } else {
+    const js = await msalSpReq(base, { method:'POST', body });
+    spId = js?.Id || js?.ID || js?.id;
+  }
   _spRoles[em] = { role, spId, ten: ten||'', email };
   return spId;
 }
 
 async function msalSpDeleteRole(spId, email){
-  if(!_msalAccount) return;
-  const url = `${MSAL_CONFIG.spSite}/_api/web/lists/getbytitle('Quan_Ly_Roles')/items(${spId})`;
-  await fetch(url, {
-    method:'DELETE',
-    headers:{
-      'Authorization': `Bearer ${_msalToken}`,
-      'Accept':        'application/json;odata=nometadata',
-      'IF-MATCH':      '*',
-    }
+  if(!_msalAccount) throw new Error('Chưa đăng nhập M365');
+  await msalSpReq(`${MSAL_CONFIG.spSite}/_api/web/lists/getbytitle('Quan_Ly_Roles')/items(${spId})`,
+    { method:'POST', headers:{'X-HTTP-Method':'DELETE','IF-MATCH':'*'} });
+  delete _spRoles[(email||'').toLowerCase().trim()];
+}
+
+// ═══════════ XIN QUYỀN VÀ DUYỆT ═══════════
+const _QLTS_URL   = () => window.location.origin + window.location.pathname;
+const _nguoiDuyet = () => Object.keys(ROLE_CONFIG).filter(k => ROLE_CONFIG[k] === 'global_admin');
+
+async function _guiMailGraph(toi, tieuDe, html){
+  const token = await getGraphToken(['https://graph.microsoft.com/Mail.Send']);
+  const r = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
+    method:'POST',
+    headers:{ 'Authorization':'Bearer '+token, 'Content-Type':'application/json' },
+    body: JSON.stringify({ message:{ subject:tieuDe, body:{ contentType:'HTML', content:html },
+      toRecipients: toi.map(a => ({ emailAddress:{ address:a } })) }, saveToSentItems:true })
   });
-  const em = (email||'').toLowerCase().trim();
-  delete _spRoles[em];
+  if(!r.ok){ const j = await r.json().catch(()=>({})); throw new Error(j?.error?.message || ('mã lỗi '+r.status)); }
+}
+function _khungMail(tieuDe, noiDung, nut, link){
+  return `<div style="font-family:'Segoe UI',Arial,sans-serif;max-width:560px;color:#1d2619;font-size:14px;line-height:1.6">
+    <h2 style="font-weight:600;font-size:20px;margin:0 0 12px">${tieuDe}</h2>${noiDung}
+    <p style="margin:22px 0"><a href="${esc(link)}" style="background:#2b3a26;color:#ffffff;text-decoration:none;padding:11px 24px;border-radius:22px;display:inline-block;font-weight:600">${nut}</a></p>
+    <p style="color:#6b6f5e;font-size:12px">Phòng CNTT, Trung Thuy Group</p></div>`;
+}
+
+// ── Phía người xin ──
+function hienXinQuyen(){
+  const man = document.getElementById('xin-quyen');
+  document.getElementById('xq-tai-khoan').textContent = _msalAccount?.username || '';
+  document.getElementById('xq-loi').textContent = '';
+  let cu = '';
+  try{ cu = localStorage.getItem('qlts_xin_quyen_' + (_msalAccount?.username||'').toLowerCase()) || ''; }catch(e){}
+  _xqDaGui(cu);
+  man.style.display = 'flex';
+  msalSetBar('Chưa có quyền truy cập','s-warn');
+}
+function anXinQuyen(){ document.getElementById('xin-quyen').style.display = 'none'; }
+function _xqDaGui(luc){
+  document.getElementById('xq-form').style.display = luc ? 'none' : '';
+  document.getElementById('xq-xong').style.display = luc ? '' : 'none';
+  if(luc) document.getElementById('xq-luc').textContent = new Date(luc).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
+}
+async function guiXinQuyen(){
+  const nut = document.getElementById('xq-gui'), loi = document.getElementById('xq-loi');
+  const loiNhan = document.getElementById('xq-loi-nhan').value.trim();
+  const email = (_msalAccount?.username||'').toLowerCase(), ten = _msalAccount?.name || email;
+  loi.textContent = ''; nut.disabled = true; nut.textContent = 'Đang gửi…';
+  try{
+    await _guiMailGraph(_nguoiDuyet(), `[QLTS] ${ten} xin quyền truy cập`, _khungMail('Yêu cầu quyền truy cập QLTS',
+      `<p><b>${esc(ten)}</b> (${esc(email)}) muốn vào QLTS.</p>` + (loiNhan
+        ? `<p style="background:#f6f4ea;padding:12px 14px;border-radius:8px;white-space:pre-wrap">${esc(loiNhan)}</p>` : '<p>Không có lời nhắn.</p>'),
+      'Xem và duyệt', _QLTS_URL() + '?duyet=' + encodeURIComponent(email)));
+    const luc = new Date().toISOString();
+    try{ localStorage.setItem('qlts_xin_quyen_' + email, luc); }catch(e){}
+    _xqDaGui(luc);
+  }catch(e){
+    console.error('[XIN QUYỀN]', e);
+    loi.textContent = 'Chưa gửi được yêu cầu (' + e.message + '). Bạn thử lại, hoặc nhắn trực tiếp cho Phòng CNTT.';
+  }finally{ nut.disabled = false; nut.textContent = 'Xin quyền'; }
+}
+async function xqKiemTraLai(){
+  const nut = document.getElementById('xq-thu'); nut.disabled = true; nut.textContent = 'Đang kiểm tra…';
+  try{ await msalSpLoad(); }finally{ nut.disabled = false; nut.textContent = 'Kiểm tra lại'; }
+}
+function xqDoiTaiKhoan(){ anXinQuyen(); msalLogout(); }
+
+// ── Phía người duyệt ──
+function _moDuyetTuLink(){
+  let em = '';
+  try{ em = sessionStorage.getItem('qlts_duyet') || ''; sessionStorage.removeItem('qlts_duyet'); }catch(e){}
+  if(!em) return;
+  if(_userRole !== 'global_admin' && _userRole !== 'admin'){ toast('Chỉ Global Admin duyệt được yêu cầu này','warn'); return; }
+  switchTab('roles');
+  const cu = _spRoles[em];
+  openRoleForm(null, em, cu?.role || 'viewer', cu?.ten || '');
+  _rfTraTen(em);
+}
+// Lấy họ tên thật từ Microsoft 365. Trả về false khi chắc chắn không có tài khoản này
+async function _rfTraTen(em){
+  try{
+    const token = await _getGraphBearerToken();
+    const r = await fetch('https://graph.microsoft.com/v1.0/users/' + encodeURIComponent(em) + '?$select=displayName,userPrincipalName', { headers:{ Authorization:'Bearer '+token } });
+    if(r.status === 404) return false;
+    if(r.ok){
+      const u = await r.json(), o = document.getElementById('role-f-ten');
+      if(!o.value.trim() && document.getElementById('role-f-email').value.trim().toLowerCase() === em) o.value = u.displayName || '';
+    }
+  }catch(e){ console.warn('[DUYỆT] không tra được tên:', e.message); }
+  return true;
+}
+// Viewer vào nhóm chỉ đọc (Visitors), các vai trò khác vào nhóm được sửa (Members) của site
+async function _capQuyenSite(em, role){
+  const web = MSAL_CONFIG.spSite + '/_api/web';
+  const nhom = role === 'viewer' ? 'associatedvisitorgroup' : 'associatedmembergroup';
+  const lam = async (goi) => {
+    const u = await goi(web + '/ensureuser', { logonName:'i:0#.f|membership|' + em });
+    if(!u?.LoginName) throw new Error('SharePoint không nhận ra tài khoản này');
+    await goi(`${web}/${nhom}/users`, { LoginName: u.LoginName });
+  };
+  try{
+    await lam((url, body) => msalSpReq(url, { method:'POST', body: JSON.stringify(body) }));
+  }catch(e){
+    if(e.status !== 403 && e.status !== 401) throw e;
+    // Quyền app thường ngày không đủ để đổi quyền site: xin riêng quyền cao hơn, chỉ ở bước này
+    let token;
+    try{ token = await getGraphToken([new URL(MSAL_CONFIG.spSite).origin + '/AllSites.FullControl']); }
+    catch(e2){
+      if(/popup_window|empty_window|popup/i.test(e2.errorCode||'')) throw new Error('cửa sổ xin quyền bị chặn hoặc bị đóng. Cho phép cửa sổ bật lên rồi duyệt lại');
+      throw new Error('app chưa được quản trị viên Microsoft 365 đồng ý quyền AllSites.FullControl'); }
+    await lam(async (url, body) => {
+      const r = await fetch(url, { method:'POST', headers:{ 'Accept':'application/json;odata=nometadata','Content-Type':'application/json;odata=nometadata','Authorization':'Bearer '+token }, body: JSON.stringify(body) });
+      if(!r.ok) throw new Error(r.status === 403 ? 'tài khoản của bạn không có quyền quản lý thành viên của site' : 'SharePoint báo lỗi ' + r.status);
+      return r.json().catch(()=>({}));
+    });
+  }
+}
+function _guiMailDaDuyet(em, role){
+  return _guiMailGraph([em], '[QLTS] Bạn đã được cấp quyền truy cập', _khungMail('Bạn đã vào được QLTS',
+    `<p>Tài khoản <b>${esc(em)}</b> đã được cấp quyền ${role === 'viewer' ? 'xem' : 'xem và sửa'} dữ liệu.</p>`, 'Mở QLTS', _QLTS_URL()));
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -9050,40 +9214,80 @@ function renderRolesTable(){
 }
 
 // ─── Mở form thêm / sửa role ─────────────────────────────────────────────
+let _rfVanThem = '';   // email đã được cảnh báo "không tìm thấy", bấm lần nữa thì vẫn thêm
+let _rfChoThemTay = null;
 function openRoleForm(spId, email, role, ten){
-  document.getElementById('role-form-title').textContent = spId ? 'Sửa thành viên' : 'Thêm thành viên';
-  document.getElementById('role-f-email').value  = email||'';
-  document.getElementById('role-f-email').disabled = !!spId; // Không đổi email khi sửa
-  document.getElementById('role-f-ten').value    = ten||'';
-  document.getElementById('role-f-role').value   = role||'viewer';
-  document.getElementById('role-f-spid').value   = spId||'';
-  document.getElementById('modal-role-form').style.display = 'flex';
+  const $ = id => document.getElementById(id);
+  $('role-form-title').textContent = spId ? 'Sửa thành viên' : (email ? 'Duyệt quyền truy cập' : 'Thêm thành viên');
+  $('role-f-email').value  = email||'';
+  $('role-f-email').disabled = !!(spId || email); // Không đổi email khi sửa / duyệt
+  $('role-f-ten').value    = ten||'';
+  $('role-f-role').value   = role||'viewer';
+  $('role-f-role').disabled = false;
+  $('role-f-spid').value   = spId||'';
+  $('role-f-bao').checked  = !spId;
+  $('btn-save-role').textContent = spId ? 'Lưu' : 'Duyệt';
+  _rfVanThem = ''; _rfChoThemTay = null;
+  _rfBao('');
+  $('modal-role-form').style.display = 'flex';
+}
+function _rfBao(html){
+  const o = document.getElementById('role-f-thong-bao');
+  o.innerHTML = html; o.style.display = html ? '' : 'none';
 }
 function closeRoleForm(){
   document.getElementById('modal-role-form').style.display = 'none';
 }
 async function saveRoleForm(){
-  const email = document.getElementById('role-f-email').value.trim().toLowerCase();
-  const ten   = document.getElementById('role-f-ten').value.trim();
-  const role  = document.getElementById('role-f-role').value;
-  const spId  = document.getElementById('role-f-spid').value ? parseInt(document.getElementById('role-f-spid').value) : null;
+  const $ = id => document.getElementById(id);
+  const email = $('role-f-email').value.trim().toLowerCase();
+  const role  = $('role-f-role').value;
+  const spId  = $('role-f-spid').value ? parseInt($('role-f-spid').value) : null;
+  const bao   = $('role-f-bao').checked;
   if(!email){ toast('Vui lòng nhập email','warn'); return; }
   if(!email.includes('@')){ toast('Email không hợp lệ','warn'); return; }
-  const btn = document.getElementById('btn-save-role');
+  const btn = $('btn-save-role'), chu = btn.textContent;
   btn.disabled = true; btn.textContent = 'Đang lưu…';
+  let xong = false;
   try{
-    await msalSpSaveRole(email, role, ten, spId);
-    toast(`Đã lưu phân quyền cho ${email}`,'ok');
+    // Lượt hai: đã thêm tay trên SharePoint, chỉ còn gửi email báo
+    if(_rfChoThemTay !== email){
+      if(!spId && _rfVanThem !== email && !await _rfTraTen(email)){
+        _rfVanThem = email;
+        _rfBao('Không tìm thấy <b>'+esc(email)+'</b> trong Microsoft 365. Kiểm tra lại email. Nếu chắc chắn đúng, bấm Duyệt lần nữa.');
+        return;
+      }
+      const cu = _spRoles[email]?.role;
+      await msalSpSaveRole(email, role, $('role-f-ten').value.trim(), spId);
+      renderRolesTable();
+      try{
+        await _capQuyenSite(email, role);
+      }catch(e){
+        console.error('[DUYỆT] cấp quyền site:', e);
+        _rfChoThemTay = email;
+        $('role-f-email').disabled = $('role-f-role').disabled = true;
+        _rfBao('Đã lưu vai trò, nhưng <b>chưa cấp được quyền SharePoint</b>: '+esc(e.message)+'.<br>'
+          + '<a href="'+esc(MSAL_CONFIG.spSite)+'/_layouts/15/user.aspx" target="_blank" rel="noopener">Mở trang phân quyền SharePoint</a>, thêm người này vào nhóm '
+          + (role === 'viewer' ? 'Visitors' : 'Members') + ', rồi quay lại bấm nút bên dưới.');
+        return;
+      }
+      if(cu && cu !== 'viewer' && role === 'viewer') toast('Đã chuyển về Viewer trong app. Quyền sửa trên SharePoint vẫn còn, cần gỡ khỏi nhóm Members nếu muốn chặn hẳn.','warn',9000);
+    }
+    xong = true;
+    if(bao){
+      try{ await _guiMailDaDuyet(email, role); toast('Đã cấp quyền và gửi email báo cho '+email,'ok'); }
+      catch(e){ toast('Đã cấp quyền cho '+email+', nhưng chưa gửi được email báo: '+e.message,'warn',7000); }
+    } else toast(`Đã lưu phân quyền cho ${email}`,'ok');
     closeRoleForm();
-    renderRolesTable();
   }catch(e){
     toast('Lỗi lưu: ' + e.message,'bad');
   }finally{
-    btn.disabled = false; btn.textContent = 'Lưu';
+    btn.disabled = false;
+    btn.textContent = !xong && _rfChoThemTay === email ? 'Đã thêm xong' : chu;
   }
 }
 async function confirmDeleteRole(spId, email){
-  if(!await showConfirm(`Xóa quyền của ${email}? Họ sẽ bị chuyển về Viewer (mặc định).`,{title:'Xóa quyền',danger:true,okText:'Xóa'})) return;
+  if(!await showConfirm(`Xóa ${email} khỏi danh sách? Người này về Viewer nhưng vẫn vào được site. Muốn chặn hẳn thì gỡ thêm trên SharePoint.`,{title:'Xóa quyền',danger:true,okText:'Xóa'})) return;
   try{
     await msalSpDeleteRole(spId, email);
     toast(`Đã xóa ${email} khỏi danh sách`,'ok');
@@ -9974,6 +10178,8 @@ document.addEventListener('DOMContentLoaded', function(){
   _empAutocomplete(document.getElementById('mhi-nguoiYC'),{
     deptField:'mhi-phongBan'
   });
+  // Form phân quyền: gõ tên hoặc email
+  _empAutocomplete(document.getElementById('role-f-email'),{ fillEmail:true, nameField:'role-f-ten' });
   // HCQT: Role modal — tìm theo tên → điền email + họ tên
   _empAutocomplete(document.getElementById('hcqt-role-email'),{
     fillEmail: true,
@@ -16694,7 +16900,7 @@ function _repairDetailHtml(assetId){
     <div style="display:flex;flex-direction:column;gap:12px;">
       <div>
         <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">Email <span style="color:var(--red);">*</span></label>
-        <input id="role-f-email" type="email" placeholder="vd: nguyen.van@ttgvn.com"
+        <input id="role-f-email" type="text" autocomplete="off" placeholder="Gõ tên hoặc email"
           style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:13px;box-sizing:border-box;"/>
       </div>
       <div>
@@ -16714,6 +16920,8 @@ function _repairDetailHtml(assetId){
         </select>
       </div>
     </div>
+    <label class="rf-bao"><input type="checkbox" id="role-f-bao" checked/> Gửi email báo cho người này</label>
+    <div id="role-f-thong-bao" class="rf-thong-bao" role="status" style="display:none"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
       <button onclick="closeRoleForm()"
         style="padding:8px 18px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);cursor:pointer;font-size:13px;">Hủy</button>
