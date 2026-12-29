@@ -2990,6 +2990,7 @@ td small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted);}
 #xq-loi-nhan{display:block;width:100%;min-height:96px;box-sizing:border-box;padding:12px 14px;margin-bottom:16px;border:1px solid #8f8d76;border-radius:12px;background:#fff;color:#1d2619;font:inherit;font-size:16px;resize:vertical;}
 #xq-loi-nhan:focus{outline:2px solid #4b6442;outline-offset:1px;}
 .xq-khung .btn{min-height:44px;padding:10px 26px;font-size:15px;margin:0 8px 8px 0;}
+.xq-dang{font-family:var(--serif);font-size:28px;line-height:1.35;margin-bottom:20px;}
 #xq-loi{color:#a32a1c;font-size:14px;line-height:1.5;margin-top:8px;}
 .xq-ok{background:#eaf4dc;border-radius:12px;padding:16px 18px;font-size:16px;line-height:1.55;margin-bottom:18px;}
 .xq-doi{display:block;margin-top:24px;padding:6px 0;border:0;background:none;color:#4b6442;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;}
@@ -3072,7 +3073,11 @@ td small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted);}
 <div id="splash-bg"></div>
 <!-- Đăng nhập được nhưng chưa có quyền vào site SharePoint -->
 <div id="xin-quyen" style="display:none">
-  <div class="xq-khung">
+  <div class="xq-khung" id="xq-cho" style="display:none">
+    <div class="xq-dang" role="status" id="xq-cho-chu"></div>
+    <button class="btn primary" id="xq-cho-lai" style="display:none" onclick="location.reload()">Thử lại</button>
+  </div>
+  <div class="xq-khung" id="xq-chinh">
     <h1>Bạn chưa có quyền truy cập</h1>
     <p>Tài khoản <b id="xq-tai-khoan"></b> chưa được vào QLTS.</p>
     <div id="xq-form">
@@ -6807,6 +6812,7 @@ async function msalSpLoad(){
       if(e.status === 403){ hienXinQuyen(); return; }   // chưa được vào site SharePoint (finally bên dưới tự mở khóa)
       throw e;
     }
+    try{ localStorage.setItem(_khoaDaVao(), '1'); }catch(e){}
     anXinQuyen();
     SP_FIELDS = {}; SP_FIELD_TYPES = {}; _spFieldsNorm = null;
     for(const f of (fdata.value||[])){
@@ -6893,6 +6899,7 @@ async function msalSpLoad(){
   }catch(e){
     console.error('[MSAL] load error:', e);
     msalSetBar('Lỗi tải SP: ' + e.message,'s-err');
+    if(document.getElementById('xin-quyen').style.display !== 'none') _xqLoiKiemTra();
     toast('Lỗi: ' + e.message,'bad');
   } finally {
     _msalSpLoadLock = false;
@@ -7413,6 +7420,7 @@ function toggleChangelog(e){
 function hideLoginScreen(){
   const el = document.getElementById('login-screen');
   if(!el) return;
+  if(_msalAccount) hienKiemTraQuyen();   // che app cho tới khi SharePoint xác nhận có quyền
   el.classList.add('hiding');
   setTimeout(()=>{
     el.style.display='none';
@@ -8824,8 +8832,33 @@ function _khungMail(tieuDe, noiDung, nut, link){
 }
 
 // ── Phía người xin ──
+// Tài khoản đã vào được trên máy này thì mở app ngay; tài khoản mới phải chờ kiểm tra quyền xong
+const _khoaDaVao = () => 'qlts_da_vao_' + (_msalAccount?.username||'').toLowerCase();
+let _xqHenGio = null;
+function hienKiemTraQuyen(){
+  try{ if(localStorage.getItem(_khoaDaVao())) return; }catch(e){}
+  _xqManCho(true);
+  document.getElementById('xq-cho-chu').textContent = 'Đang kiểm tra quyền truy cập…';
+  document.getElementById('xq-cho-lai').style.display = 'none';
+  document.getElementById('xin-quyen').style.display = 'flex';
+  clearTimeout(_xqHenGio);
+  _xqHenGio = setTimeout(_xqLoiKiemTra, 30000);
+}
+function _xqManCho(cho){
+  document.getElementById('xq-cho').style.display   = cho ? '' : 'none';
+  document.getElementById('xq-chinh').style.display = cho ? 'none' : '';
+}
+function _xqLoiKiemTra(){
+  clearTimeout(_xqHenGio);
+  _xqManCho(true);
+  document.getElementById('xq-cho-chu').textContent = 'Chưa kiểm tra được quyền truy cập. Kiểm tra kết nối mạng rồi thử lại.';
+  document.getElementById('xq-cho-lai').style.display = '';
+}
 function hienXinQuyen(){
   const man = document.getElementById('xin-quyen');
+  clearTimeout(_xqHenGio);
+  try{ localStorage.removeItem(_khoaDaVao()); }catch(e){}
+  _xqManCho(false);
   document.getElementById('xq-tai-khoan').textContent = _msalAccount?.username || '';
   document.getElementById('xq-loi').textContent = '';
   let cu = '';
@@ -8834,7 +8867,7 @@ function hienXinQuyen(){
   man.style.display = 'flex';
   msalSetBar('Chưa có quyền truy cập','s-warn');
 }
-function anXinQuyen(){ document.getElementById('xin-quyen').style.display = 'none'; }
+function anXinQuyen(){ clearTimeout(_xqHenGio); document.getElementById('xin-quyen').style.display = 'none'; }
 function _xqDaGui(luc){
   document.getElementById('xq-form').style.display = luc ? 'none' : '';
   document.getElementById('xq-xong').style.display = luc ? '' : 'none';
