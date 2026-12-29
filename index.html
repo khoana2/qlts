@@ -3292,7 +3292,7 @@ td small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted);}
 
       <div class="sidebar-hieu">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><rect x="0"  y="0"  width="10" height="10" rx="2" fill="#d0b180"/><rect x="13" y="0"  width="10" height="10" rx="2" fill="#d0b180"/><rect x="26" y="0"  width="10" height="10" rx="2" fill="#d0b180"/><rect x="0"  y="13" width="10" height="10" rx="2" fill="none" stroke="#d0b180" stroke-width="1.8"/><rect x="13" y="13" width="10" height="10" rx="2" fill="#d0b180"/><rect x="26" y="13" width="10" height="10" rx="2" fill="none" stroke="#d0b180" stroke-width="1.8"/><rect x="0"  y="26" width="10" height="10" rx="2" fill="none" stroke="#d0b180" stroke-width="1.8"/><rect x="13" y="26" width="10" height="10" rx="2" fill="none" stroke="#d0b180" stroke-width="1.8"/><rect x="26" y="26" width="10" height="10" rx="2" fill="none" stroke="#d0b180" stroke-width="1.8"/></svg>
-        <div><b>QLTS</b><span id="topbar-sub">Tài sản CNTT</span></div>
+        <div><b>QLTS</b><span>Trung Thuy Group</span></div>
       </div>
 
       <!-- Context Switcher: chỉ Global Admin thấy -->
@@ -6850,7 +6850,7 @@ async function msalSpLoad(){
       assets = all.map(i=>spItemToAsset(i));
       _restoreManHinhFromStore(); // merge manHinh từ local store nếu SP chưa có cột
       saveToStorage(); saveTransfers(); saveRepairs();
-      populateDeptSelects(); applyFilters(); updateDashboard(); renderEvents(); updateTopbarSub();
+      populateDeptSelects(); applyFilters(); updateDashboard(); renderEvents();
       if(!_hcqtHasITAccess) loadRepairsSP(); // load phiếu sửa chữa từ SP list riêng
       _updateRepairSyncBtn();
       console.log(`[QLTS] Đã tải ${assets.length} tài sản từ SharePoint`);
@@ -7573,7 +7573,7 @@ async function _loadFileData(handle){
   if(data.transfers && typeof data.transfers==='object') transfers = data.transfers;
   localStorage.setItem(STORE_KEY, JSON.stringify(assets));
   localStorage.setItem(TRANSFER_KEY, JSON.stringify(transfers));
-  populateDeptSelects(); applyFilters(); updateDashboard(); renderEvents(); updateTopbarSub();
+  populateDeptSelects(); applyFilters(); updateDashboard(); renderEvents();
 }
 
 async function _writeFileData(handle){
@@ -7775,7 +7775,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   applyFilters();
   updateDashboard();
   renderEvents();
-  updateTopbarSub();
 
   // 1) Thử MSAL (ưu tiên — sync thẳng vào SP List)
   //    msalAutoInit sẽ tự ẩn login screen nếu đã có session
@@ -8309,7 +8308,6 @@ async function spInitLoad(){
       applyFilters();
       updateDashboard();
       renderEvents();
-      updateTopbarSub();
       toast(`Đã đồng bộ ${assets.length} tài sản từ SharePoint!`,'ok');
     } else {
       toast('SharePoint List đang trống — import data vào List trước nhé','warn');
@@ -9516,11 +9514,6 @@ function populateCompanySelects(){
   }
 }
 
-function updateTopbarSub(){
-  document.getElementById('topbar-sub').textContent =
-    `${assets.length.toLocaleString('vi-VN')} tài sản CNTT`;
-}
-
 // ═══════════════════════ TABS ═══════════════════════
 function switchTab(t){
   // HCQT-only user chỉ được truy cập tab hcqt (dual access user không bị block)
@@ -10130,7 +10123,7 @@ async function bulkDeleteSelected(){
   }
   saveToStorage();
   clearBulkSelect();
-  applyFilters(true); updateDashboard(); updateTopbarSub();
+  applyFilters(true); updateDashboard();
   if(spFail){
     console.error('[BULK DEL] Các tài sản xóa không thành công:\n' + failMsgs.join('\n'));
     toast(`Đã xóa ${done} tài sản — ${spFail} cái THẤT BẠI (xem Console F12)`, 'bad');
@@ -10926,7 +10919,6 @@ async function saveAsset(){
   populateDeptSelects();
   applyFilters(true);
   updateDashboard();
-  updateTopbarSub();
   toast(idx>=0?'Đã cập nhật tài sản!':'Đã thêm tài sản mới!','ok');
 
   // Đồng bộ lên SharePoint
@@ -11695,7 +11687,6 @@ async function openDelete(id){
     saveToStorage();
     applyFilters(true);
     updateDashboard();
-    updateTopbarSub();
     toast('Đã xóa tài sản!','warn');
     if(SP_MODE) spStatusBar(`SharePoint — ${assets.length} tài sản`,'ok');
   }catch(e){
@@ -12226,7 +12217,6 @@ function confirmImport(){
   applyFilters();
   updateDashboard();
   renderEvents();
-  updateTopbarSub();
   toast(`Đã import ${total} thiết bị · ${hCount} máy có lịch sử bàn giao!`,'ok');
   pendingImport=[];
   pendingTransfers={};
